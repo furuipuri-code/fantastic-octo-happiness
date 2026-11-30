@@ -95,6 +95,40 @@ tr.off .nm b{color:var(--sub)}
 .md.done{background:var(--lead);border-color:var(--lead);color:var(--lead-ink)}
 .md.none{opacity:.35;border-style:dashed}
 .emptyrow td{padding:40px 16px;color:var(--sub)}
+.vlist{display:flex;flex-direction:column;gap:3px;padding:4px;width:212px}
+.vl{display:flex;gap:6px;align-items:baseline;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:5px 7px;text-align:left;font-size:12.5px;min-height:32px;width:100%}
+.vl b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px;flex:none}
+.vl span{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vl.plan{border-style:dashed;border-color:var(--amber);background:var(--ambersoft)}
+.vl.plan b,.vl.plan span{color:var(--amber);font-weight:700}
+.vl.bad{border-color:var(--warn);box-shadow:inset 3px 0 0 var(--warn)}
+.vl.bad span{color:var(--warn)}
+.vl.on{background:var(--leadsoft);border-color:var(--lead)}
+.vcard{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.vcard.bad{border-color:var(--warn)}
+.vcard.plan{border-style:dashed;border-color:var(--amber);background:var(--ambersoft)}
+.vcard .h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.vcard .h b{font-size:18px;font-variant-numeric:tabular-nums}
+.vcard .its{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.vcard .its span{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
+.vcard .nt{font-size:14px}
+.vcard .iss{color:var(--warn);font-size:13px;font-weight:700;margin-top:4px}
+.vcard .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.vcard .acts button{height:40px}
+.vform{border:2px solid var(--lead);border-radius:16px;padding:12px;margin-bottom:16px;background:var(--bg)}
+.vform h4{margin:0 0 10px;font-size:16px}
+.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.times .vf input{font-size:22px}
+.nowb{border:1px solid var(--line);background:var(--soft);border-radius:10px;height:40px;padding:0 10px;font-weight:700;flex:none}
+.kv{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.kv span{background:var(--soft);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700}
+.kv span.w{background:var(--warnsoft);color:var(--warn)}
+.vtable{width:100%;border-collapse:collapse;font-size:13.5px}
+.vtable th,.vtable td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.vtable th{color:var(--sub);font-size:12px;white-space:nowrap}
+.vtable td.n{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.vtable tr.bad{background:var(--warnsoft)}
+@media(max-width:600px){.times{grid-template-columns:minmax(0,1fr)}.vtable thead{display:none}.vtable tr{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}.vtable td{border:0;padding:0}.vtable td.w{grid-column:1/-1}}
 /* person page */
 .page{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 32px)}
 .ph{display:flex;align-items:flex-start;gap:12px;padding-top:16px;padding-bottom:12px;flex-wrap:wrap}
@@ -255,7 +289,21 @@ const MEALS=[['b','朝食'],['l','昼食'],['d','夕食']];
 const MEDT=[['朝','朝'],['昼','昼'],['夕','夕'],['眠','眠前']];
 const BATHS=['一般浴','機械浴','シャワー浴','清拭','足浴','中止'];
 const BATHSHORT={'一般浴':'一般','機械浴':'機械','シャワー浴':'シャワ','清拭':'清拭','足浴':'足浴','中止':'中止'};
-const VISITS=['安否確認','服薬確認','食事介助','排泄介助','更衣介助','送迎','掃除・洗濯','買物代行','見守り'];
+const VISIT_KW={'安否確認':['安否'],'服薬確認・介助':['服薬','薬'],'食事介助':['食事'],'調理':['調理'],'排泄介助':['排泄','トイレ'],'おむつ交換':['おむつ','オムツ','パッド'],'更衣介助':['更衣','着替'],'入浴介助':['入浴'],'清拭':['清拭'],'口腔ケア':['口腔','歯磨'],'移乗介助':['移乗'],'掃除・洗濯':['掃除','洗濯'],'買物代行':['買物','買い物'],'見守り':['見守'],'バイタル測定':['バイタル','体温','血圧'],'送迎':['送迎']};
+const VISITS=Object.keys(VISIT_KW);
+const VSHORT={'安否確認':'安否','服薬確認・介助':'服薬','食事介助':'食事','調理':'調理','排泄介助':'排泄','おむつ交換':'おむつ','更衣介助':'更衣','入浴介助':'入浴','清拭':'清拭','口腔ケア':'口腔','移乗介助':'移乗','掃除・洗濯':'家事','買物代行':'買物','見守り':'見守','バイタル測定':'バイタル','送迎':'送迎'};
+const PLANS=[
+ [['08:00',['安否確認','服薬確認・介助','食事介助']],['12:00',['食事介助','服薬確認・介助']],['16:00',['安否確認','排泄介助','見守り']],['19:30',['服薬確認・介助','更衣介助','口腔ケア']]],
+ [['09:00',['安否確認','服薬確認・介助']],['13:00',['食事介助','掃除・洗濯']],['18:00',['服薬確認・介助','見守り']]],
+ [['09:30',['安否確認','服薬確認・介助','バイタル測定']],['17:00',['安否確認','服薬確認・介助']]],
+ [['10:00',['安否確認','見守り']]]];
+const VNOTES=['室内で穏やかに過ごされていた。顔色良好。','朝食を8割摂取。服薬確認し空袋を回収した。','玄関まで出迎えあり。表情明るく会話も弾む。','室温28℃のためエアコンを操作。水分200ml摂取を確認。','ベッド上で臥床されていた。体調の訴えなし。','着替えを介助。皮膚の発赤なし。','ご家族不在。冷蔵庫内の食品を確認し、期限切れを処分。','トイレまで歩行見守り。ふらつきなし。'];
+const toMin=t=>{if(!t||!/^\d{1,2}:\d{2}$/.test(t))return null;const[h,m]=t.split(':').map(Number);return h*60+m};
+const fromMin=n=>pad(Math.floor(((n%1440)+1440)%1440/60))+':'+pad(((n%60)+60)%60);
+const vStart=v=>v.start||v.t||'';
+const durMin=v=>{const a=toMin(vStart(v)),b=toMin(v.end);return a!=null&&b!=null&&b>a?b-a:null};
+function visitIssues(v){const L=[];if(!vStart(v))L.push('開始時刻');if(!v.end)L.push('終了時刻');else if(durMin(v)==null)L.push('時刻の前後');if(!v.items||!v.items.length)L.push('支援内容');if(!(v.note||'').trim())L.push('様子');if(!v.by)L.push('担当者');return L}
+const shortItems=a=>!a||!a.length?'内容未入力':a.slice(0,3).map(x=>VSHORT[x]||x).join('・')+(a.length>3?'他':'');
 const EXC=['排尿','排便','尿失禁','便失禁'];
 const STOOL=['硬','普通','軟','水様'];
 const CATS=[['vital','バイタル'],['meal','食事'],['exc','排泄'],['bath','入浴'],['med','服薬'],['visit','訪問'],['note','特記']];
@@ -266,7 +314,8 @@ function makeUsers(){
     const c1=pick(r,CAUTIONS);let c2=pick(r,CAUTIONS);if(c2===c1)c2='';
     const style=i%6===1?'泊まり多':i%5===3?'訪問中心':'通い中心';
     const b1=Math.floor(r()*6)+1;const b2=(b1+3)%7||1;
-    return {id:i+1,name:b[0],kana:b[1],sex:b[2],age:b[3],care:b[4],diet:pick(r,DIETS),meds:pick(r,MEDPAT),cautions:[c1,c2].filter(Boolean),bathDays:[b1,b2],style,
+    const plan=(style==='訪問中心'?PLANS[i%2]:PLANS[2+(i%2)]).map(([t,items])=>({t,items}));
+    return {id:i+1,name:b[0],kana:b[1],sex:b[2],age:b[3],care:b[4],diet:pick(r,DIETS),meds:pick(r,MEDPAT),cautions:[c1,c2].filter(Boolean),bathDays:[b1,b2],style,visitPlan:plan,
       base:{t:+(36.1+r()*0.5).toFixed(1),s:Math.round(112+r()*30),d:Math.round(64+r()*16),p:Math.round(62+r()*18),o:Math.round(95+r()*3)}};
   });
 }
@@ -275,7 +324,9 @@ function makeUsers(){
 const KEY='kaigo-proto-v1';
 let DB=null;
 function load(){try{const s=localStorage.getItem(KEY);if(s)DB=JSON.parse(s)}catch(e){DB=null}
-  if(!DB||!DB.users){DB={users:makeUsers(),records:{},settings:{staff:'記録者A',facility:'小規模多機能 ひだまり（試作）'}};seedSamples();save()}}
+  if(!DB||!DB.users){DB={users:makeUsers(),records:{},settings:{staff:'記録者A',facility:'小規模多機能 ひだまり（試作）'}};seedSamples();save()}
+  if(DB.users.some(u=>!u.visitPlan)){const fresh=makeUsers();DB.users.forEach(u=>{if(!u.visitPlan){const f=fresh.find(x=>x.id===u.id);u.visitPlan=f?f.visitPlan:[]}});
+    Object.values(DB.records).forEach(d=>Object.values(d).forEach(r=>(r.visits||[]).forEach(v=>{if(!v.start)v.start=v.t||''})));save()}}
 let saveT=0;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}},150)}
 const emptyRec=()=>({vitals:[],meals:{},water:[],exc:[],bath:null,meds:{},visits:[],notes:[]});
@@ -303,10 +354,12 @@ function seedSamples(){
         if(r()<.06)tt=+(37.5+r()*0.6).toFixed(1);if(r()<.06)s=162+Math.round(r()*12);if(r()<.04)o=91+Math.floor(r()*2);
         R.vitals.push({t,temp:tt,sys:s,dia:d,pulse:Math.round(u.base.p+(r()-.5)*10),spo2:o,by})};
       if(k==='訪問'){
-        if(isToday&&r()<.5)continue;
-        const n=1+Math.floor(r()*2);
-        for(let i=0;i<n;i++){const items=['安否確認'];if(u.meds.length)items.push('服薬確認');if(r()<.5)items.push(pick(r,['食事介助','排泄介助','掃除・洗濯','見守り']));
-          R.visits.push({t:i?'16:'+pad(10+Math.floor(r()*40)):'09:'+pad(10+Math.floor(r()*40)),items,note:r()<.3?'お変わりなく過ごされている。':'',by})}
+        const nowM=new Date().getHours()*60+new Date().getMinutes();
+        u.visitPlan.forEach((pl,pi)=>{const pm=toMin(pl.t);if(isToday&&pm>nowM-30)return;if(!isToday&&r()<.04)return;
+          const st=pm+Math.round((r()-.5)*16),du=pick(r,[15,20,20,30,30,45]);
+          const v={t:fromMin(st),start:fromMin(st),end:fromMin(st+du),items:[...pl.items],note:pick(r,VNOTES),by:pick(r,['佐々木','田村','大野']),plan:pi};
+          if((u.id*7+pi+pdate(date).getDate())%23===0)v.note='';if(isToday&&pm>nowM-90&&r()<.6)v.end='';
+          R.visits.push(v)});
         if(!isToday)u.meds.forEach(m=>{if(m!=='昼')R.meds[m]={t:m==='朝'?'09:20':m==='夕'?'16:30':'16:30',by}});
         if(r()<.5)vit('09:25');
         continue;
@@ -345,12 +398,22 @@ const lastV=R=>R&&R.vitals.length?R.vitals[R.vitals.length-1]:null;
 const S={date:TODAY,filter:'all',q:'',stamp:null,view:'list',uid:null};
 
 /* ========== list view ========== */
+/* 訪問：計画との突き合わせ */
+function visitStatus(u,date){
+  const R=rec(date,u.id);const vs=R?R.visits:[];const plan=kubun(date,u)==='訪問'?(u.visitPlan||[]):[];
+  const done=new Set(vs.filter(v=>v.plan!=null).map(v=>+v.plan));
+  const nowM=new Date().getHours()*60+new Date().getMinutes();
+  const pending=plan.map((p,i)=>({...p,i})).filter(p=>!done.has(p.i)).map(p=>({...p,overdue:date<TODAY||(date===TODAY&&toMin(p.t)+60<nowM)}));
+  const issues=vs.filter(v=>visitIssues(v).length).length;
+  return {vs,plan,pending,issues,ng:issues+pending.filter(p=>p.overdue).length};
+}
 function counts(){
-  const c={通い:0,泊まり:0,訪問:0,休み:0,vit:0,vitT:0,alert:0,med:0,medT:0};
+  const c={通い:0,泊まり:0,訪問:0,休み:0,vit:0,vitT:0,alert:0,med:0,medT:0,vis:0,visP:0,visNG:0};
   for(const u of DB.users){const k=kubun(S.date,u);c[k]++;const R=rec(S.date,u.id);
     if(k!=='休み'){c.vitT++;if(R&&R.vitals.length)c.vit++;
       u.meds.forEach(m=>{if(k==='訪問'&&m==='昼')return;c.medT++;if(R&&R.meds[m])c.med++})}
-    if(vBad(lastV(R)))c.alert++;}
+    if(vBad(lastV(R)))c.alert++;
+    const vs=visitStatus(u,S.date);c.vis+=vs.vs.length;c.visP+=vs.plan.length;if(vs.ng)c.visNG++;}
   return c;}
 function renderSummary(){
   const c=counts();
@@ -361,9 +424,11 @@ function renderSummary(){
    <div class="stat"><b>${c.訪問}</b><span>訪問</span></div>
    <div class="stat"><b>${c.vit}<small style="font-size:13px;color:var(--sub)">/${c.vitT}</small></b><span>バイタル済</span></div>
    <div class="stat"><b>${c.med}<small style="font-size:13px;color:var(--sub)">/${c.medT}</small></b><span>服薬済</span></div>
-   <button class="stat ${c.alert?'warn':''}" data-f="alert"><b>${c.alert}</b><span>要注意バイタル</span></button>`;
+   <div class="stat"><b>${c.vis}<small style="font-size:13px;color:var(--sub)">/${c.visP}</small></b><span>訪問 実施/計画</span></div>
+   <button class="stat ${c.alert?'warn':''}" data-f="alert"><b>${c.alert}</b><span>要注意バイタル</span></button>
+   <button class="stat ${c.visNG?'warn':''}" data-f="visitng"><b>${c.visNG}<small style="font-size:12px">名</small></b><span>訪問記録 要確認</span></button>`;
 }
-const FILTERS=[['all','全員'],['通い','通い'],['泊まり','泊まり'],['訪問','訪問'],['todo','未記録'],['alert','要注意']];
+const FILTERS=[['all','全員'],['通い','通い'],['泊まり','泊まり'],['訪問','訪問'],['todo','未記録'],['alert','要注意'],['visitng','訪問要確認']];
 function renderFilters(){
   $('#filters').innerHTML=FILTERS.map(([k,l])=>`<button class="chip ${S.filter===k?'on':''}" data-f="${k}">${l}</button>`).join('')+
    `<button class="chip stampbtn ${S.stamp?'on':''}" id="stampToggle">一括入力</button><input class="search" id="q" type="search" placeholder="名前・ふりがなで検索" value="${esc(S.q)}" autocomplete="off">`;
@@ -375,6 +440,7 @@ function visibleUsers(){
     const k=kubun(S.date,u);const R=rec(S.date,u.id);
     if(S.filter==='todo')return k!=='休み'&&!(R&&R.vitals.length);
     if(S.filter==='alert')return vBad(lastV(R));
+    if(S.filter==='visitng')return visitStatus(u,S.date).ng>0;
     if(S.filter!=='all')return k===S.filter;
     return true;});
 }
@@ -385,15 +451,22 @@ function cellVital(R){const v=lastV(R);if(!v)return '<span class="em">＋</span>
 function excTxt(R){if(!R||!R.exc.length)return '<span class="em">＋</span>';
   const n=t=>R.exc.filter(e=>e.type===t).length;const u=n('排尿')+n('尿失禁'),b=n('排便')+n('便失禁'),inc=n('尿失禁')+n('便失禁');
   return `<span class="big">尿${u} 便${b}</span>${inc?`<span class="s alert">失禁${inc}</span>`:`<span class="s">${esc(R.exc[R.exc.length-1].t)}</span>`}`}
+function cellVisit(u){
+  const st=visitStatus(u,S.date);
+  const items=[...st.vs.map((v,i)=>({t:vStart(v),i,v})),...st.pending.map(p=>({t:p.t,p}))].sort((a,b)=>a.t.localeCompare(b.t));
+  if(!items.length)return '<button class="cell" data-a="visitnew"><span class="em">＋</span></button>';
+  return '<div class="vlist">'+items.map(x=>{
+    if(x.v){const v=x.v;const bad=visitIssues(v).length>0;return `<button class="vl ${bad?'bad':''}" data-a="visit" data-i="${x.i}"><b>${esc(vStart(v)||'--:--')}–${esc(v.end||'')}</b><span>${v.end?esc(shortItems(v.items)):'訪問中'}</span></button>`}
+    return `<button class="vl plan" data-a="visitplan" data-p="${x.p.i}"><b>${esc(x.t)}</b><span>${x.p.overdue?'未記録':'予定'}</span></button>`}).join('')+'</div>';
+}
 function renderGrid(){
   const users=visibleUsers();const st=S.stamp;
   const sc=c=>st&&st.col===c?'stampable':'';
-  let h=`<thead><tr><th class="namecol">利用者</th><th>区分</th><th class="cat">バイタル</th>${MEALS.map(m=>`<th class="cat">${m[1]}<br><small style="font-weight:500">主/副</small></th>`).join('')}<th class="cat">水分</th><th class="cat">排泄</th><th class="cat">入浴</th><th class="cat">服薬</th><th class="cat">訪問</th><th class="cat" style="min-width:150px">特記</th></tr></thead><tbody>`;
+  let h=`<thead><tr><th class="namecol">利用者</th><th>区分</th><th class="cat">バイタル</th>${MEALS.map(m=>`<th class="cat">${m[1]}<br><small style="font-weight:500">主/副</small></th>`).join('')}<th class="cat">水分</th><th class="cat">排泄</th><th class="cat">入浴</th><th class="cat">服薬</th><th class="cat">訪問（時刻・内容）</th><th class="cat" style="min-width:150px">特記</th></tr></thead><tbody>`;
   if(!users.length)h+=`<tr class="emptyrow"><td colspan="13">該当する利用者はいません</td></tr>`;
   for(const u of users){
     const R=rec(S.date,u.id);const k=kubun(S.date,u);
     const water=R?R.water.reduce((s,w)=>s+(+w.ml||0),0):0;
-    const vs=R&&R.visits.length?R.visits:null;
     const note=R&&R.notes.length?R.notes[R.notes.length-1].text:'';
     h+=`<tr class="${k==='休み'?'off':''}" data-u="${u.id}">
      <th><button class="nm" data-a="person"><b>${esc(u.name)}</b><span>${esc(u.care)}・${esc(u.age)}歳${u.cautions.length?` <i>●</i>`:''}</span></button></th>
@@ -404,7 +477,7 @@ function renderGrid(){
      <td style="min-width:80px" class="${sc('exc')}"><button class="cell" data-a="open" data-c="exc">${excTxt(R)}</button></td>
      <td style="min-width:62px" class="${sc('bath')}"><button class="cell" data-a="open" data-c="bath">${R&&R.bath?`<span class="big ${R.bath.type==='中止'?'alert':''}">${BATHSHORT[R.bath.type]||esc(R.bath.type)}</span><span class="s">${esc(R.bath.t)}</span>`:(u.bathDays.includes(pdate(S.date).getDay())&&k!=='休み'?'<span class="s">予定日</span><span class="em">＋</span>':'<span class="em">＋</span>')}</button></td>
      <td class="${sc('med')}"><div class="meds">${MEDT.map(([m,l])=>{const sch=u.meds.includes(m);const d=R&&R.meds[m];return `<button class="md ${d?'done':''} ${!sch&&!d?'none':''}" data-a="med" data-m="${m}" aria-label="${l}の服薬">${m}</button>`}).join('')}</div></td>
-     <td style="min-width:70px" class="${sc('visit')}"><button class="cell" data-a="open" data-c="visit">${vs?`<span class="big">${vs.length}回</span><span class="s">${esc(vs[vs.length-1].t)}</span>`:'<span class="em">＋</span>'}</button></td>
+     <td style="text-align:left">${cellVisit(u)}</td>
      <td style="min-width:150px;max-width:220px"><button class="cell note" data-a="open" data-c="note">${note?`<span>${esc(note)}</span>`:'<span class="em" style="align-self:center">＋</span>'}</button></td></tr>`;
   }
   $('#grid').innerHTML=h+'</tbody>';
@@ -424,8 +497,7 @@ const STAMPS=[
   {col:'water',label:'水分',vals:[100,150,200],fmt:v=>'+'+v+'ml'},
   {col:'exc',label:'排泄',vals:['排尿','排便','尿失禁'],fmt:v=>v},
   {col:'med',label:'服薬',vals:['朝','昼','夕','眠'],fmt:v=>v==='眠'?'眠前':v},
-  {col:'bath',label:'入浴',vals:['一般浴','機械浴','シャワー浴','清拭'],fmt:v=>v},
-  {col:'visit',label:'訪問',vals:['安否確認','服薬確認','見守り'],fmt:v=>v}];
+  {col:'bath',label:'入浴',vals:['一般浴','機械浴','シャワー浴','清拭'],fmt:v=>v}];
 function renderStampbar(){
   const bar=$('#stampbar');bar.hidden=!S.stamp;if(!S.stamp)return;
   const cur=STAMPS.find(s=>s.col===S.stamp.col);
@@ -439,7 +511,6 @@ function applyStamp(uid){
   else if(st.col==='exc'){const e={t,type:st.val,by};if(st.val==='排便')e.form='普通';R.exc.push(e);undo=()=>R.exc.splice(R.exc.indexOf(e),1);msg=`${u.name} ${st.val}`}
   else if(st.col==='med'){const prev=R.meds[st.val];if(prev){delete R.meds[st.val];undo=()=>R.meds[st.val]=prev;msg=`${u.name} 服薬(${st.val})を取消`}else{R.meds[st.val]={t,by};undo=()=>delete R.meds[st.val];msg=`${u.name} 服薬(${st.val}) 済`}}
   else if(st.col==='bath'){const prev=R.bath;R.bath={type:st.val,t,note:'',by};undo=()=>R.bath=prev;msg=`${u.name} ${st.val}`}
-  else if(st.col==='visit'){const e={t,items:[st.val],note:'',by};R.visits.push(e);undo=()=>R.visits.splice(R.visits.indexOf(e),1);msg=`${u.name} 訪問（${st.val}）`}
   save();renderAll();toast(msg,()=>{undo();save();renderAll()});
 }
 function scrollToStamp(){const td=$('#grid td.stampable');if(!td)return;const gw=$('#gridwrap');const nameW=$('#grid tbody th')?.offsetWidth||132;const x=td.offsetLeft-nameW-8;if(x<gw.scrollLeft||td.offsetLeft+td.offsetWidth>gw.scrollLeft+gw.clientWidth)gw.scrollTo({left:Math.max(0,x),behavior:'smooth'})}
@@ -454,6 +525,9 @@ $('#listView').addEventListener('click',e=>{
   const a=e.target.closest('[data-a]');if(!a)return;const tr=a.closest('tr');const uid=+tr.dataset.u;const u=userById(uid);
   const act=a.dataset.a;
   if(act==='person'){location.hash='u'+uid;return}
+  if(act==='visit'){openSheet(uid,'visit',{vedit:+a.dataset.i});return}
+  if(act==='visitplan'){openSheet(uid,'visit',{vplan:+a.dataset.p});return}
+  if(act==='visitnew'){openSheet(uid,'visit',{vnew:true});return}
   if(act==='kubun'){const R=rec(S.date,uid,true);const cur=kubun(S.date,u);const prev=R.kubun;R.kubun=KUBUN[(KUBUN.indexOf(cur)+1)%4];save();renderAll();toast(`${u.name}：${R.kubun}`,()=>{R.kubun=prev;save();renderAll()});return}
   if(act==='med'){const m=a.dataset.m;
     const R=rec(S.date,uid,true);const prev=R.meds[m];
@@ -517,7 +591,7 @@ function kanjiNum(s){let total=0,cur=0;for(const ch of s){if(ch in KN)cur=cur*10
 function normalize(t){
   t=t.replace(/[０-９．％／]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\s+/g,'');
   t=t.replace(/[〇零一二三四五六七八九十百千]+/g,m=>String(kanjiNum(m)));
-  t=t.replace(/(\d+)点(\d)/g,'$1.$2').replace(/(\d{2})度(\d)分?/g,'$1.$2').replace(/全量|完食|全部/g,'10割').replace(/半分/g,'5割');
+  t=t.replace(/(\d+)点(\d)/g,'$1.$2').replace(/(\d{2})度(\d)分?/g,'$1.$2').replace(/(\d{1,2})時半/g,'$1:30').replace(/(\d{1,2})時(\d{1,2})分/g,(x,h,mm)=>h+':'+pad(mm)).replace(/(\d{1,2})時(?!間)/g,'$1:00').replace(/全量|完食|全部/g,'10割').replace(/半分/g,'5割');
   return t.toLowerCase();
 }
 function findUser(text){
@@ -529,8 +603,12 @@ function findUser(text){
 function parseItems(raw){
   let t=normalize(raw);const A={};
   let m;
+  if((m=t.match(/(\d{1,2}:\d{2})(?:から|〜|~|-|ー|より)(\d{1,2}:\d{2})(?:まで)?/))){A.vStart=fromMin(toMin(m[1]));A.vEnd=fromMin(toMin(m[2]));t=t.replace(m[0],'')}
+  else if((m=t.match(/(\d{1,2}:\d{2})(?:から|より|に)(?:(\d{1,3})分間?)?/))){A.vStart=fromMin(toMin(m[1]));if(m[2])A.vEnd=fromMin(toMin(m[1])+ +m[2]);t=t.replace(m[0],'')}
+  const isVisit=/訪問/.test(t)||A.vStart;
+  if(isVisit&&(m=t.match(/(?:様子|状態)(?:は|：|:)?(.+)$/))){A.vNote=raw.slice(raw.search(/様子|状態/)).replace(/^(様子|状態)(は|：|:)?/,'').trim();t=t.replace(m[0],'')}
   if((m=t.match(/(朝|昼|夕|夜|眠前|寝る前)の?(服薬|薬|お薬|内服)/))){A.med=({朝:'朝',昼:'昼',夕:'夕',夜:'夕',眠前:'眠',寝る前:'眠'})[m[1]];t=t.replace(m[0],'')}
-  else if(/服薬|内服|薬を?飲/.test(t)&&!/訪問/.test(t)){const h=new Date().getHours();A.med=h<11?'朝':h<15?'昼':h<20?'夕':'眠'}
+  else if(/服薬|内服|薬を?飲/.test(t)&&!isVisit){const h=new Date().getHours();A.med=h<11?'朝':h<15?'昼':h<20?'夕':'眠'}
   if((m=t.match(/(?:体温|熱)[^\d]{0,4}(\d{2}(?:\.\d)?)/))||(m=t.match(/(3[4-9]\.\d)/)))A.temp=+m[1];
   if((m=t.match(/(?:血圧|上が?)[^\d]{0,4}(\d{2,3})(?:の|\/|から|下が?|、|,|-|ー|で|に)+(\d{2,3})/)))A.sys=+m[1],A.dia=+m[2];
   else if((m=t.match(/(\d{2,3})(?:\/|の|から)(\d{2,3})/)))A.sys=+m[1],A.dia=+m[2];
@@ -547,8 +625,8 @@ function parseItems(raw){
   if(/便失禁/.test(t))ex.push('便失禁');else if(/排便|便|うんち|お通じ/.test(t)&&!/便秘/.test(t))ex.push('排便');
   if(ex.length)A.exc=ex;
   if((m=t.match(/水様|軟便|硬便|普通便/)))A.form={水様:'水様',軟便:'軟',硬便:'硬',普通便:'普通'}[m[0]];
-  if(/機械浴/.test(t))A.bath='機械浴';else if(/シャワー/.test(t))A.bath='シャワー浴';else if(/清拭/.test(t))A.bath='清拭';else if(/足浴/.test(t))A.bath='足浴';else if(/入浴(中止|なし|拒否)/.test(t))A.bath='中止';else if(/入浴|お風呂/.test(t))A.bath='一般浴';
-  if(/訪問/.test(t)){A.visit=VISITS.filter(v=>t.includes(v.replace('・','').slice(0,2)));if(!A.visit.length)A.visit=['安否確認']}
+  if(isVisit){}else if(/機械浴/.test(t))A.bath='機械浴';else if(/シャワー/.test(t))A.bath='シャワー浴';else if(/清拭/.test(t))A.bath='清拭';else if(/足浴/.test(t))A.bath='足浴';else if(/入浴(中止|なし|拒否)/.test(t))A.bath='中止';else if(/入浴|お風呂/.test(t))A.bath='一般浴';
+  if(isVisit){A.visit=VISITS.filter(v=>VISIT_KW[v].some(k=>t.includes(k)));if(A.visit.length)delete A.exc}
   return A;
 }
 function describeItems(A){const L=[];
@@ -558,8 +636,9 @@ function describeItems(A){const L=[];
   if(A.exc)L.push(['exc','排泄：'+A.exc.join('・')+(A.form?`（${A.form}）`:'')]);
   if(A.bath)L.push(['bath','入浴：'+A.bath]);
   if(A.med)L.push(['med',`服薬：${A.med==='眠'?'眠前':A.med} 済`]);
-  if(A.visit)L.push(['visit','訪問：'+A.visit.join('・')]);
+  if(A.visit)L.push(['visit',`訪問：${A.vStart||'（開始=今）'}〜${A.vEnd||'（終了未入力）'}　${A.visit.length?A.visit.join('・'):'（支援内容未入力）'}${A.vNote?`　様子：${A.vNote}`:''}`]);
   return L;}
+function matchPlan(u,start){const st=visitStatus(u,S.date);let best=null;for(const p of st.pending){const d=Math.abs(toMin(p.t)-toMin(start));if(d<=90&&(!best||d<best.d))best={i:p.i,d}}return best?best.i:undefined}
 function applyItems(uid,A,keys,noteText){
   const R=rec(S.date,uid,true);const t=nowHM(),by=staff();
   if(keys.includes('vital'))R.vitals.push({t,temp:A.temp??'',sys:A.sys??'',dia:A.dia??'',pulse:A.pulse??'',spo2:A.spo2??'',by});
@@ -568,7 +647,7 @@ function applyItems(uid,A,keys,noteText){
   if(keys.includes('exc'))A.exc.forEach(x=>R.exc.push({t,type:x,form:x==='排便'?(A.form||'普通'):undefined,by}));
   if(keys.includes('bath'))R.bath={type:A.bath,t,note:'',by};
   if(keys.includes('med'))R.meds[A.med]={t,by};
-  if(keys.includes('visit'))R.visits.push({t,items:A.visit,note:'',by});
+  if(keys.includes('visit')){const st=A.vStart||t;const pl=matchPlan(userById(uid),st);R.visits.push({t:st,start:st,end:A.vEnd||'',items:A.visit,note:A.vNote||'',by,plan:pl});R.visits.sort((a,b)=>vStart(a).localeCompare(vStart(b)))}
   if(keys.includes('note')&&noteText)R.notes.push({t,text:noteText,by});
   save();renderAll();
 }
@@ -578,7 +657,7 @@ function globalVoice(){
     const rest=f?text.replace(f.key,'').replace(/^(さん|様|さま|くん|ちゃん)/,''):text;
     const A=parseItems(rest);const L=describeItems(A);
     showVoiceConfirm(f&&f.u,text,rest.replace(/^[、。\s]+/,''),A,L);
-  },'例：「青木さん 体温36.8 血圧132の78 脈72 酸素97」「石川さん 昼食8割 排尿あり」「上野さん 朝の薬 飲みました」');
+  },'例：「青木さん 体温36.8 血圧132の78 脈72 酸素97」「石川さん 昼食8割 排尿あり」「小池さん 訪問 9時10分から9時30分 安否確認と服薬 様子は顔色良好」');
 }
 function showVoiceConfirm(u,text,rest,A,L){
   const opts=DB.users.map(x=>`<option value="${x.id}" ${u&&u.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('');
@@ -604,14 +683,24 @@ function openModal(title,body,bind){
 }
 let SH=null;
 function openSheet(uid,cat,opt={}){
-  SH={uid:+uid,cat,meal:opt.meal||defaultMeal(),visitSel:[],form:'普通'};
+  SH={uid:+uid,cat,meal:opt.meal||defaultMeal(),form:'普通'};
+  initVisitForm(opt);
   $('#layer').innerHTML=`<div class="scrim"><div class="sheet" role="dialog" aria-modal="true"><div class="sh"><h3 id="shTitle"></h3><button class="x" aria-label="閉じる">${ICON.x}</button></div><div class="caution" id="shCaution"></div><div class="tabs" id="shTabs"></div><div class="sb" id="shBody"></div></div></div>`;
   const scrim=$('#layer .scrim');
   scrim.addEventListener('click',onSheetClick);scrim.addEventListener('input',onSheetInput);
   document.addEventListener('keydown',escKey);
   drawSheet();
 }
+function initVisitForm(opt={}){
+  const u=userById(SH.uid);const R=rec(S.date,SH.uid);const by=staff();
+  if(opt.vedit!=null&&R&&R.visits[opt.vedit]){const v=R.visits[opt.vedit];SH.vf={edit:opt.vedit,plan:v.plan,start:vStart(v),end:v.end||'',by:v.by||by,items:[...(v.items||[])],note:v.note||''};return}
+  const st=visitStatus(u,S.date);
+  let p=opt.vplan!=null?st.pending.find(x=>x.i===opt.vplan):(!opt.vnew&&st.pending[0]);
+  if(p){SH.vf={edit:null,plan:p.i,start:p.t,end:fromMin(toMin(p.t)+20),by,items:[...p.items],note:'',fromPlan:true};return}
+  const n=nowHM();SH.vf={edit:null,plan:undefined,start:n,end:'',by,items:[],note:''};
+}
 function defaultMeal(){const h=new Date().getHours();return h<10?'b':h<16?'l':'d'}
+function keepVF(){if(SH.vf&&$('#vStart')){SH.vf.start=$('#vStart').value;SH.vf.end=$('#vEnd').value;SH.vf.note=$('#visitNote').value;SH.vf.by=$('#vBy').value}}
 function drawSheet(){
   const u=userById(SH.uid);const k=kubun(S.date,u);
   $('#shTitle').innerHTML=`${esc(u.name)}<small>${esc(fmtDate(S.date))}・${k}</small>`;
@@ -663,10 +752,30 @@ function sheetBody(u){
       <div class="sec"><div class="lab">頓服・その他</div><div class="row2"><button class="sec2" data-a="tonpuku">頓服を使用</button>${voiceBtn('medNote','声でメモ')}</div></div>`;
   }
   if(c==='visit'){
-    return `<div class="sec"><div class="lab">支援内容（複数選択）</div><div class="btns">${VISITS.map(v=>`<button class="ob ${SH.visitSel.includes(v)?'on':''}" data-vs="${v}">${v}</button>`).join('')}</div></div>
-      <div class="sec"><label for="visitNote">様子</label><textarea id="visitNote" placeholder="例：玄関まで出迎えあり。室温26℃、エアコン使用。"></textarea><div class="row2" style="margin-top:8px">${voiceBtn('visitNote')}</div></div>
-      <button class="pri" data-a="savevisit">訪問を記録（${nowHM()}）</button>
-      ${R.visits.length?`<div class="sec" style="margin-top:16px"><div class="lab">本日の訪問</div><ul class="list">${R.visits.map((v,i)=>`<li><span class="t">${esc(v.t)}</span><span class="tx">${esc(v.items.join('・'))}${v.note?`<br><span class="muted">${esc(v.note)}</span>`:''}</span>${byT(v)}<button class="del" data-del="visits" data-i="${i}" aria-label="削除">${ICON.trash}</button></li>`).join('')}</ul></div>`:''}`;
+    const st=visitStatus(u,S.date);const f=SH.vf;
+    const cards=[...st.vs.map((v,i)=>({t:vStart(v),v,i})),...st.pending.map(p=>({t:p.t,p}))].sort((a,b)=>a.t.localeCompare(b.t));
+    const plan=u.visitPlan||[];
+    const title=f.edit!=null?'訪問記録を修正':f.fromPlan?`${f.start} 予定の訪問を記録`:'訪問を記録';
+    return `<div class="kv"><span>計画 ${st.plan.length}回${st.plan.length?'（'+plan.map(p=>esc(p.t)).join('・')+'）':''}</span><span>実施 ${st.vs.length}回</span>${st.ng?`<span class="w">要確認 ${st.ng}件</span>`:''}</div>
+     <div class="vform"><h4>${esc(title)}</h4>
+      <div class="times">
+       <div class="vf"><label for="vStart">開始時刻</label><div class="r"><input id="vStart" type="time" value="${esc(f.start)}"><button class="nowb" data-vnow="vStart">今</button></div></div>
+       <div class="vf"><label for="vEnd">終了時刻</label><div class="r"><input id="vEnd" type="time" value="${esc(f.end)}"><button class="nowb" data-vnow="vEnd">今</button></div></div>
+      </div>
+      <div class="sec"><div class="lab">提供時間（開始から自動計算して終了時刻へ）</div><div class="btns">${[10,15,20,30,45,60].map(n=>`<button class="ob" style="min-height:44px;min-width:56px;font-size:15px" data-dur="${n}">${n}分</button>`).join('')}</div></div>
+      <div class="sec"><div class="lab">支援内容（複数選択）</div><div class="btns">${VISITS.map(v=>`<button class="ob ${f.items.includes(v)?'on':''}" style="min-height:44px;font-size:15px" data-vs="${esc(v)}">${esc(v)}</button>`).join('')}</div></div>
+      <div class="sec"><label for="visitNote">利用者の様子・特記</label><textarea id="visitNote" placeholder="例：玄関まで出迎えあり。顔色良好。朝食8割摂取、服薬を確認し空袋を回収。">${esc(f.note)}</textarea><div class="row2" style="margin-top:8px">${voiceBtn('visitNote','声で様子を入力')}</div></div>
+      <div class="sec"><label for="vBy">担当職員</label><input id="vBy" value="${esc(f.by)}" style="width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px"></div>
+      <button class="pri" data-a="savevisit">${f.edit!=null?'修正を保存':'訪問を記録する'}</button>
+      <div class="row2" style="margin-top:8px">${f.edit==null?'<button class="sec2" data-a="startvisit">今から訪問開始（終了は後で）</button>':''}${f.edit!=null||f.fromPlan?'<button class="sec2" data-a="vreset">新しい訪問の入力に切替</button>':''}</div>
+     </div>
+     <div class="lab" style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px">本日の訪問（時刻順）</div>
+     ${cards.map(x=>{if(x.p)return `<div class="vcard plan"><div class="h"><b>${esc(x.t)}</b><span>計画${x.p.overdue?'・<b style="font-size:13px;color:var(--warn)">未記録</b>':''}</span></div><div class="its">${x.p.items.map(i=>`<span>${esc(i)}</span>`).join('')}</div><div class="acts"><button class="sec2" data-vplan="${x.p.i}">この予定の実績を入力</button></div></div>`;
+       const v=x.v,iss=visitIssues(v),d=durMin(v);
+       return `<div class="vcard ${iss.length?'bad':''}"><div class="h"><b>${esc(vStart(v))} – ${esc(v.end||'')}</b><span class="muted">${v.end?(d!=null?d+'分':''):'訪問中'}${v.plan!=null&&plan[v.plan]?`・計画 ${esc(plan[v.plan].t)}`:'・計画外'}</span><span class="by" style="margin-left:auto">${esc(v.by||'')}</span></div>
+        <div class="its">${(v.items||[]).map(i=>`<span>${esc(i)}</span>`).join('')}</div>${v.note?`<div class="nt">${esc(v.note)}</div>`:''}
+        ${iss.length?`<div class="iss">未記入：${iss.join('・')}</div>`:''}
+        <div class="acts">${v.end?'':`<button class="sec2" data-vend="${x.i}">訪問終了（今）</button>`}<button class="sec2" data-vedit="${x.i}">修正</button><button class="sec2" data-del="visits" data-i="${x.i}">${ICON.trash}削除</button></div></div>`}).join('')||'<p class="muted">本日の訪問はまだありません</p>'}`;
   }
   if(c==='note'){
     return `<div class="sec"><label for="noteText">特記事項・申し送り</label><textarea id="noteText" style="min-height:130px" placeholder="マイクを押して話すと文字になります"></textarea>
@@ -685,7 +794,7 @@ function onSheetClick(e){
   if(e.target===scrim||e.target.closest('.x')){closeLayer();return}
   const t=e.target.closest('button');if(!t)return;
   const u=userById(SH.uid);const by=staff();const d=t.dataset;
-  if(d.tab){SH.cat=d.tab;drawSheet();return}
+  if(d.tab){keepVF();SH.cat=d.tab;drawSheet();return}
   if(d.ms){SH.meal=d.ms;drawSheet();return}
   if(d.voice){sheetVoice(d.voice);return}
   if(d.step){const el=$('#v-'+d.step);const step=+d.d;const cur=parseFloat(el.value)||0;setVital(d.step,step%1?(cur+step).toFixed(1):Math.round(cur+step));return}
@@ -703,16 +812,32 @@ function onSheetClick(e){
   if(d.a==='savebathnote'){if(!R.bath){toast('先に入浴方法を選んでください');return}R.bath.note=$('#bathNote').value;save();refresh();toast('メモを保存しました');return}
   if(d.med){const prev=R.meds[d.med];if(prev)delete R.meds[d.med];else R.meds[d.med]={t:nowHM(),by};save();refresh();toast(prev?'服薬を取消しました':'服薬済を記録',()=>{if(prev)R.meds[d.med]=prev;else delete R.meds[d.med];save();refresh()});return}
   if(d.a==='tonpuku'){R.notes.push({t:nowHM(),text:'頓服薬を使用',by});save();refresh();toast('頓服を記録しました');return}
-  if(d.vs){const i=SH.visitSel.indexOf(d.vs);if(i>=0)SH.visitSel.splice(i,1);else SH.visitSel.push(d.vs);t.classList.toggle('on');return}
-  if(d.a==='savevisit'){if(!SH.visitSel.length){toast('支援内容を選んでください');return}R.visits.push({t:nowHM(),items:[...SH.visitSel],note:$('#visitNote').value.trim(),by});SH.visitSel=[];save();refresh();toast('訪問を記録しました');return}
+  if(d.vs){const f=SH.vf;const i=f.items.indexOf(d.vs);if(i>=0)f.items.splice(i,1);else f.items.push(d.vs);t.classList.toggle('on');return}
+  if(d.vnow){$('#'+d.vnow).value=nowHM();return}
+  if(d.dur){const st=toMin($('#vStart').value);if(st==null){toast('先に開始時刻を入れてください');return}$('#vEnd').value=fromMin(st+ +d.dur);return}
+  if(d.vplan!=null){initVisitForm({vplan:+d.vplan});drawSheet();$('#shBody').scrollTop=0;return}
+  if(d.vedit!=null){initVisitForm({vedit:+d.vedit});drawSheet();$('#shBody').scrollTop=0;return}
+  if(d.a==='vreset'){initVisitForm({vnew:true});drawSheet();return}
+  if(d.vend!=null){const v=R.visits[+d.vend];v.end=nowHM();if(durMin(v)==null)v.end='';save();initVisitForm({});refresh();toast(v.end?`訪問終了 ${v.end}（${durMin(v)}分）`:'開始と同じ時刻です。1分以上たってから押すか、「修正」で入力してください');return}
+  if(d.a==='savevisit'||d.a==='startvisit'){
+    const f=SH.vf;const start=d.a==='startvisit'?nowHM():$('#vStart').value;const end=d.a==='startvisit'?'':$('#vEnd').value;
+    if(!start){toast('開始時刻を入力してください');return}
+    if(end&&toMin(end)<=toMin(start)){toast('終了時刻が開始時刻より前になっています');return}
+    if(!f.items.length&&d.a==='savevisit'){toast('支援内容を1つ以上選んでください');return}
+    const v={t:start,start,end,items:[...f.items],note:$('#visitNote').value.trim(),by:$('#vBy').value.trim()||by};
+    if(f.edit!=null){const old=R.visits[f.edit];v.plan=old.plan;R.visits[f.edit]=v}
+    else{v.plan=f.plan!=null?f.plan:matchPlan(u,start);R.visits.push(v)}
+    R.visits.sort((a,b)=>vStart(a).localeCompare(vStart(b)));
+    const iss=visitIssues(v);save();initVisitForm({});refresh();
+    toast(d.a==='startvisit'?`訪問開始 ${start}`:iss.length?`保存しました（未記入：${iss.join('・')}）`:'訪問を記録しました');return}
   if(d.phrase){const ta=$('#noteText');ta.value=(ta.value?ta.value+'。':'')+d.phrase;return}
   if(d.a==='savenote'){const v=$('#noteText').value.trim();if(!v){toast('内容を入力してください');return}R.notes.push({t:nowHM(),text:v,by});save();refresh();toast('特記を保存しました');return}
-  if(d.del){const arr=R[d.del];const i=+d.i;const item=arr[i];arr.splice(i,1);save();refresh();toast('削除しました',()=>{arr.splice(i,0,item);save();refresh()});return}
+  if(d.del){const arr=R[d.del];const i=+d.i;const item=arr[i];arr.splice(i,1);if(d.del==='visits')initVisitForm({});save();refresh();toast('削除しました',()=>{arr.splice(i,0,item);save();refresh()});return}
 }
 function sheetVoice(target){
   const u=userById(SH.uid);
   if(['noteText','bathNote','visitNote'].includes(target)){
-    listen(text=>{const ta=$('#'+target);if(ta)ta.value=(ta.value?ta.value+' ':'')+text},'話した内容がそのまま文章になります');return}
+    listen(text=>{const ta=$('#'+target);if(ta)ta.value=(ta.value?ta.value+' ':'')+text;if(target==='visitNote'&&SH.vf)SH.vf.note=ta?ta.value:''},'話した内容がそのまま文章になります');return}
   if(target==='medNote'){listen(text=>{rec(S.date,u.id,true).notes.push({t:nowHM(),text:'【服薬】'+text,by:staff()});save();refresh();toast('メモを保存しました')},'例：「昼の薬、口から出されたので再介助」');return}
   if(target==='vital'){listen(text=>{const A=parseItems(text);let n=0;['temp','sys','dia','pulse','spo2'].forEach(k=>{if(A[k]!=null){setVital(k,A[k]);n++}});toast(n?`${n}項目を入力しました。確認して保存してください`:'数値を聞き取れませんでした：'+text)},'例：「体温36.8、血圧132の78、脈72、酸素97」');return}
   listen(text=>{const A=parseItems(text);const L=describeItems(A);if(!L.length){toast('項目を聞き取れませんでした：'+text);return}
@@ -726,7 +851,7 @@ function renderPerson(){
   const R=rec(S.date,u.id)||emptyRec();const k=kubun(S.date,u);
   const v=lastV(R);const water=R.water.reduce((s,w)=>s+(+w.ml||0),0);
   const q={vital:v?`<span class="${vBad(v)?'alert':''}">${esc(v.temp)}° ${esc(v.sys)}/${esc(v.dia)}</span>`:'未',meal:MEALS.filter(([mk])=>R.meals[mk]).map(([mk,l])=>l[0]+mealTxt(R.meals[mk])).join(' ')||'未',
-    exc:R.exc.length?`${R.exc.length}件`:'未',bath:R.bath?esc(R.bath.type):'未',med:u.meds.length?`${u.meds.filter(m=>R.meds[m]).length}/${u.meds.length}`:'なし',visit:R.visits.length?`${R.visits.length}回`:'未',note:R.notes.length?`${R.notes.length}件`:'未'};
+    exc:R.exc.length?`${R.exc.length}件`:'未',bath:R.bath?esc(R.bath.type):'未',med:u.meds.length?`${u.meds.filter(m=>R.meds[m]).length}/${u.meds.length}`:'なし',visit:(()=>{const st=visitStatus(u,S.date);return st.plan.length||st.vs.length?`<span class="${st.ng?'alert':''}">${st.vs.length}/${st.plan.length}回</span>`:'未'})(),note:R.notes.length?`${R.notes.length}件`:'未'};
   const done={vital:!!v,meal:Object.keys(R.meals).length>0,exc:R.exc.length>0,bath:!!R.bath,med:u.meds.length>0&&u.meds.every(m=>R.meds[m]),visit:R.visits.length>0,note:R.notes.length>0};
   const tl=[];
   R.vitals.forEach(x=>tl.push([x.t,'バイタル',`${x.temp}℃ ${x.sys}/${x.dia} P${x.pulse} SpO2 ${x.spo2}%`,x.by,vBad(x)]));
@@ -735,7 +860,7 @@ function renderPerson(){
   R.exc.forEach(x=>tl.push([x.t,'排泄',x.type+(x.form?`（${x.form}）`:''),x.by,/失禁/.test(x.type)]));
   if(R.bath)tl.push([R.bath.t,'入浴',R.bath.type+(R.bath.note?`：${R.bath.note}`:''),R.bath.by,R.bath.type==='中止']);
   Object.entries(R.meds).forEach(([m,x])=>tl.push([x.t,'服薬',(m==='眠'?'眠前':m)+'の薬 服用済',x.by]));
-  R.visits.forEach(x=>tl.push([x.t,'訪問',x.items.join('・')+(x.note?`：${x.note}`:''),x.by]));
+  R.visits.forEach(x=>{const d=durMin(x);tl.push([vStart(x),'訪問',`${vStart(x)}〜${x.end||'（訪問中）'}${d!=null?`（${d}分）`:''} ${(x.items||[]).join('・')||'内容未入力'}${x.note?`：${x.note}`:''}`,x.by,visitIssues(x).length>0])});
   R.notes.forEach(x=>tl.push([x.t,'特記',x.text,x.by]));
   tl.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
   const days=[...Array(7)].map((_,i)=>addDays(S.date,i-6));
@@ -743,7 +868,7 @@ function renderPerson(){
   $('#personView').innerHTML=`<div class="gut">
    <div class="ph"><button class="back" data-a="back">${ICON.back}一覧</button>
     <div style="flex:1;min-width:220px"><h1>${esc(u.name)}</h1><div class="kana">${esc(u.kana)}　${esc(u.sex)}・${esc(u.age)}歳</div>
-     <div class="meta"><span class="tag">${esc(u.care)}</span><span class="k k-${k}" style="height:27px;width:auto;padding:0 10px">${k}</span><span class="tag">食形態 ${esc(u.diet)}</span><span class="tag">服薬 ${u.meds.length?u.meds.map(m=>m==='眠'?'眠前':m).join('・'):'なし'}</span><span class="tag">入浴 ${u.bathDays.map(d=>WD[d]).join('・')}</span>${u.cautions.map(c=>`<span class="tag w">${esc(c)}</span>`).join('')}</div></div>
+     <div class="meta"><span class="tag">${esc(u.care)}</span><span class="k k-${k}" style="height:27px;width:auto;padding:0 10px">${k}</span><span class="tag">食形態 ${esc(u.diet)}</span><span class="tag">服薬 ${u.meds.length?u.meds.map(m=>m==='眠'?'眠前':m).join('・'):'なし'}</span><span class="tag">入浴 ${u.bathDays.map(d=>WD[d]).join('・')}</span><span class="tag">訪問計画 ${(u.visitPlan||[]).map(p=>esc(p.t)).join('・')||'なし'}</span>${u.cautions.map(c=>`<span class="tag w">${esc(c)}</span>`).join('')}</div></div>
     <button class="vbtn" data-a="pvoice" style="height:52px">${ICON.mic}この方の記録を声で</button></div>
    <div class="quick">${CATS.map(([c,l])=>`<button class="qb ${done[c]?'done':''}" data-open="${c}"><b>${l}</b><span>${q[c]}</span></button>`).join('')}</div>
    <div class="cols">
@@ -754,8 +879,19 @@ function renderPerson(){
      ${hist.map(h=>{const r=h.r,vv=h.v;const n=t=>r?r.exc.filter(e=>e.type.includes(t)).length:0;return `<tr><td>${esc(fmtDate(h.d))}</td><td>${h.k}</td><td class="${vv&&VR.temp(+vv.temp)?'al':''}">${vv?esc(vv.temp):'—'}</td><td class="${vv&&(VR.sys(+vv.sys)||VR.dia(+vv.dia))?'al':''}">${vv?esc(vv.sys)+'/'+esc(vv.dia):'—'}</td><td class="${vv&&VR.spo2(+vv.spo2)?'al':''}">${vv?esc(vv.spo2):'—'}</td><td>${r&&r.meals.l?mealTxt(r.meals.l):'—'}</td><td>${r&&r.water.length?r.water.reduce((s,w)=>s+(+w.ml||0),0):'—'}</td><td>${r&&r.exc.length?n('尿')+'/'+n('便'):'—'}</td><td>${r&&r.bath?esc(BATHSHORT[r.bath.type]||r.bath.type):'—'}</td><td>${u.meds.length&&r?Object.keys(r.meds).length+'/'+u.meds.length:'—'}</td></tr>`}).join('')}
      </tbody></table></div></section>
    </div>
+   ${visitPanel(u,days)}
    <p class="foot">表示中のデータはすべて架空のサンプルです。記録はこの端末のブラウザ内に保存されます。</p></div>`;
   drawChart(hist);
+}
+function visitPanel(u,days){
+  const rows=[];
+  days.slice().reverse().forEach(d=>{const st=visitStatus(u,d);
+    const all=[...st.vs.map(v=>({t:vStart(v),v})),...st.pending.filter(p=>p.overdue).map(p=>({t:p.t,p}))].sort((a,b)=>a.t.localeCompare(b.t));
+    all.forEach(x=>{if(x.p){rows.push(`<tr class="bad"><td class="n">${esc(fmtDate(d))}</td><td class="n">${esc(x.t)}（計画）</td><td class="w" colspan="4" style="color:var(--warn);font-weight:700">計画あり・実績の記録なし</td></tr>`);return}
+      const v=x.v,iss=visitIssues(v),dm=durMin(v),pl=(u.visitPlan||[])[v.plan];
+      rows.push(`<tr class="${iss.length?'bad':''}"><td class="n">${esc(fmtDate(d))}</td><td class="n">${esc(vStart(v))}〜${esc(v.end||'')}${dm!=null?`<br><span class="muted">${dm}分</span>`:''}</td><td class="n">${pl?esc(pl.t):'計画外'}</td><td class="w">${esc((v.items||[]).join('・'))}</td><td class="w">${esc(v.note||'')}${iss.length?`<div style="color:var(--warn);font-weight:700">未記入：${iss.join('・')}</div>`:''}</td><td class="n">${esc(v.by||'')}</td></tr>`)})});
+  if(!rows.length)return '';
+  return `<section class="panel" style="margin-top:16px"><h2>訪問記録（直近7日・運営指導用）</h2><div style="overflow-x:auto"><table class="vtable"><thead><tr><th>日付</th><th>提供時間</th><th>計画</th><th>支援内容</th><th>様子</th><th>担当</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>`;
 }
 function drawChart(hist){
   const box=$('#chart');if(!box)return;
@@ -789,12 +925,22 @@ function csvForDate(date){
   const head=['利用者','区分','体温','血圧上','血圧下','脈拍','SpO2','朝食主','朝食副','昼食主','昼食副','夕食主','夕食副','水分ml','排尿','排便','失禁','入浴','服薬','訪問','特記'];
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=DB.users.map(u=>{const R=rec(date,u.id)||emptyRec();const v=lastV(R)||{};const m=k=>R.meals[k]||{};const n=t=>R.exc.filter(e=>e.type===t).length;
-    return [u.name,kubun(date,u),v.temp,v.sys,v.dia,v.pulse,v.spo2,m('b').main,m('b').side,m('l').main,m('l').side,m('d').main,m('d').side,R.water.reduce((s,w)=>s+(+w.ml||0),0),n('排尿'),n('排便'),n('尿失禁')+n('便失禁'),R.bath?R.bath.type:'',Object.keys(R.meds).join('・'),R.visits.map(x=>x.t+' '+x.items.join('・')).join(' / '),R.notes.map(x=>x.t+' '+x.text).join(' / ')].map(q).join(',')});
+    return [u.name,kubun(date,u),v.temp,v.sys,v.dia,v.pulse,v.spo2,m('b').main,m('b').side,m('l').main,m('l').side,m('d').main,m('d').side,R.water.reduce((s,w)=>s+(+w.ml||0),0),n('排尿'),n('排便'),n('尿失禁')+n('便失禁'),R.bath?R.bath.type:'',Object.keys(R.meds).join('・'),R.visits.map(x=>`${vStart(x)}-${x.end||''} ${(x.items||[]).join('・')}`).join(' / '),R.notes.map(x=>x.t+' '+x.text).join(' / ')].map(q).join(',')});
   return '﻿'+[head.map(q).join(','),...rows].join('\r\n');
 }
 async function saveFile(name,data,type){
   if(DL){try{await DL.save({filename:name,data});toast('ファイルを保存しました')}catch(e){toast('保存できませんでした')}return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('ファイルを保存しました')}catch(e){toast('この環境では保存できません')}
+}
+function visitCsvForMonth(date){
+  const d0=pdate(date);const y=d0.getFullYear(),mo=d0.getMonth();const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const head=['日付','曜日','利用者','区分','計画時刻','開始時刻','終了時刻','提供時間(分)','支援内容','利用者の様子','担当職員','記録の不備'];const rows=[];
+  for(let dd=1;dd<=31;dd++){const dt=new Date(y,mo,dd);if(dt.getMonth()!==mo)break;const ds=ymd(dt);if(ds>TODAY)break;if(!DB.records[ds])continue;
+    for(const u of DB.users){const st=visitStatus(u,ds);
+      st.vs.forEach(v=>{const pl=(u.visitPlan||[])[v.plan];rows.push([ds,WD[dt.getDay()],u.name,kubun(ds,u),pl?pl.t:'計画外',vStart(v),v.end,durMin(v)??'',(v.items||[]).join('・'),v.note,v.by,visitIssues(v).map(x=>x+'未記入').join('・')])});
+      st.pending.filter(p=>p.overdue).forEach(p=>rows.push([ds,WD[dt.getDay()],u.name,kubun(ds,u),p.t,'','','',p.items.join('・')+'（計画）','','','実績の記録なし']));}}
+  rows.sort((a,b)=>(a[0]+a[2]+(a[5]||a[4])).localeCompare(b[0]+b[2]+(b[5]||b[4])));
+  return '﻿'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n');
 }
 function openSettings(){
   openModal('設定・データ',`
@@ -802,12 +948,13 @@ function openSettings(){
    <div class="sec"><label for="stFac">事業所名</label><input id="stFac" value="${esc(DB.settings.facility)}" style="width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px"></div>
    <button class="pri" id="stSave">保存</button>
    <div class="sec" style="margin-top:20px"><div class="lab">データの書き出し・バックアップ</div><div class="row2">
-    <button class="sec2" id="stCsv">${esc(fmtDate(S.date))}の記録をCSV</button><button class="sec2" id="stJson">全データをバックアップ（JSON）</button>
+    <button class="sec2" id="stCsv">${esc(fmtDate(S.date))}の記録をCSV</button><button class="sec2" id="stVcsv">${pdate(S.date).getMonth()+1}月の訪問記録CSV（運営指導用）</button><button class="sec2" id="stJson">全データをバックアップ（JSON）</button>
     <label class="sec2" for="stImport" style="cursor:pointer">バックアップから復元</label><input type="file" id="stImport" accept="application/json,.json" hidden></div>
     <p class="muted">試作版のため、記録はこの端末のブラウザ内だけに保存されます。定期的にバックアップしてください。</p></div>
    <div class="sec"><div class="lab">サンプルデータ</div><button class="sec2" id="stReset">架空データを作り直す</button> <span class="muted" id="stResetMsg"></span></div>
    <div class="sec"><div class="lab">音声入力について</div><p class="muted" style="margin:0">Chrome・Edge・Safari（iPhone/iPad）でマイクボタンが使えます。使えない場合は、入力欄を選んでキーボードのマイクボタンで話してください。</p></div>`,root=>{
     root.querySelector('#stSave').onclick=()=>{DB.settings.staff=root.querySelector('#stStaff').value.trim()||'記録者';DB.settings.facility=root.querySelector('#stFac').value.trim();save();renderAll();closeLayer();toast('設定を保存しました')};
+    root.querySelector('#stVcsv').onclick=()=>saveFile(`visits_${S.date.slice(0,7)}.csv`,visitCsvForMonth(S.date),'text/csv');
     root.querySelector('#stCsv').onclick=()=>saveFile(`care_${S.date}.csv`,csvForDate(S.date),'text/csv');
     root.querySelector('#stJson').onclick=()=>saveFile(`care_backup_${TODAY}.json`,JSON.stringify(DB),'application/json');
     root.querySelector('#stImport').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d.users||!d.records)throw 0;DB=d;save();renderAll();closeLayer();toast('復元しました')}).catch(()=>toast('ファイルを読み込めませんでした'))};
