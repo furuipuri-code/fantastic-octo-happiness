@@ -1,0 +1,10 @@
+{
+  "name": "小多機ケア記録",
+  "short_name": "ケア記録",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b7a4f",
+  "lang": "ja",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}
