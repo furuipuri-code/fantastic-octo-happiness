@@ -228,6 +228,40 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .toast button{flex:none;white-space:nowrap;border:0;background:var(--lead);color:var(--lead-ink);height:38px;border-radius:10px;padding:0 14px;font-weight:800}
 .vconf li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .vconf input[type=checkbox]{width:24px;height:24px;accent-color:var(--lead)}
+/* manager board */
+.mact{display:flex;gap:8px;flex-wrap:wrap}
+.msum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.msum .stat{flex:1 1 104px}
+.aipanel{margin-bottom:16px;border-color:var(--lead);background:var(--leadsoft)}
+.aih{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.aih h2{margin:0;flex:1;min-width:180px}
+.aibtn{width:auto;padding:0 22px;height:48px;font-size:16px}
+.aibtn:disabled{opacity:.6}
+.aiout{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.7}
+.aif{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:8px 0 4px}
+.aierr{color:var(--warn);font-weight:700;margin:0 0 6px}
+.mcols{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel h2 .cnt{display:inline-block;min-width:26px;text-align:center;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:13px;padding:1px 8px;margin-left:4px;vertical-align:2px}
+.mlist{list-style:none;margin:0;padding:0}
+.mlist li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+.mlist li:first-child{border-top:0}
+.mlist .mn{border:0;background:none;padding:0;font-weight:800;color:var(--lead);text-decoration:underline;text-underline-offset:3px;text-align:left}
+.mlist .mc{justify-self:start;font-size:12px;font-weight:700;color:var(--sub);background:var(--soft);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.mlist .mt{font-size:14px}
+.mlist li.hi .mt{color:var(--warn);font-weight:700}
+.mlist li.hi2 .mt{color:var(--warn);font-weight:800}
+.mlist li.hi2 .mc{background:var(--warn);color:var(--bg)}
+.mempty{margin:0 0 6px}
+.meter{height:12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin-bottom:10px}
+.meter i{display:block;height:100%;background:var(--lead)}
+.mkv{list-style:none;margin:0;padding:0}
+.mkv li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+.mkv li:first-child{border-top:0}
+.mkv li.w b{color:var(--warn)}
+.mh3{font-size:14px;margin:14px 0 4px}
+#mgrView .mcols>.panel{margin:0}
+@media(max-width:820px){.mcols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.mlist li{grid-template-columns:auto minmax(0,1fr)}.mlist .mt{grid-column:1/-1}.aibtn{width:100%}}
 .foot{font-size:12px;color:var(--sub);padding:14px 0}
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.quick{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.brand small{display:none}.brand{font-size:17px}.datenav button{min-width:36px}.datenav .d{font-size:15px;padding:0 2px}.tbtn{padding:0 10px}.ph h1{font-size:28px}.tbtn .lb{display:none}.vgrid .vf input{font-size:22px}}
@@ -244,6 +278,7 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
       <button id="nextDay" aria-label="翌日"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
     <button class="tbtn mic" id="globalMic" aria-label="音声で記録"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="lb">音声で記録</span></button>
+    <button class="tbtn" id="mgrBtn" aria-label="管理者ボード"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg><span class="lb">管理者</span></button>
     <button class="tbtn" id="settingsBtn" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </header>
   <main id="listView" style="display:flex;flex-direction:column;flex:1;min-height:0">
@@ -253,6 +288,7 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
     <div class="gridwrap" id="gridwrap"><table class="grid" id="grid"></table></div>
   </main>
   <main id="personView" class="page" hidden></main>
+  <main id="mgrView" class="page" hidden></main>
 </div>
 <div id="layer"></div>
 <script>
@@ -486,6 +522,7 @@ function renderAll(){
   $('#dateLabel').textContent=(S.date===TODAY?'今日 ':'')+fmtDate(S.date);
   $('#facility').textContent=DB.settings.facility||'';
   if(S.view==='list'){renderSummary();renderFilters();renderStampbar();renderGrid()}
+  else if(S.view==='mgr')renderMgr();
   else renderPerson();
 }
 
@@ -920,6 +957,199 @@ $('#personView').addEventListener('click',e=>{
   if(t.dataset.a==='pvoice'){const u=userById(S.uid);listen(text=>{const A=parseItems(text);const L=describeItems(A);showVoiceConfirm(u,text,text,A,L)},'例：「体温36.8 血圧132の78」「昼食10割 排尿あり」');}
 });
 
+/* ========== manager board（管理者ボード） ========== */
+/* 記録から「安全面の確認」「記録の抜け」「運営指導」「良い出来事」を機械的に抽出し、
+   必要なら Claude API で管理者向け日報の文章にまとめる。AIに送るときは利用者・職員を仮名にする。 */
+const SAFE_KW=/痛|転倒|転落|むせ|ふらつ|発赤|嘔吐|拒否|怪我|けが|打撲|内出血|不眠|浅い|浅く|発熱|微熱|下痢|食欲|徘徊|帰宅願望|息苦|咳/;
+/* 「ふらつきなし」「発赤なし」のような否定は除外する */
+const hasConcern=t=>{const re=new RegExp(SAFE_KW.source,'g');let m;while((m=re.exec(t))){const after=t.slice(m.index+m[0].length,m.index+m[0].length+5);if(!/^[きみ]?(なし|無し|ない|なく|は(なし|無|見られ|な))/.test(after))return true}return false};
+const GOOD_KW=/笑顔|楽しそう|喜ば|弾む|明るく|ありがと|嬉し|うれし/;
+const MED_DUE={朝:'10:00',昼:'14:00',夕:'19:30',眠:'22:00'};
+const medName=m=>m==='眠'?'眠前':m;
+const vitalTxt=v=>`${v.temp}℃ 血圧${v.sys}/${v.dia} 脈${v.pulse} SpO2 ${v.spo2}%`;
+/* 区分ごとに事業所で記録すべき服薬（通いの夕・眠前は自宅のため対象外） */
+const medsDueAt=(u,k)=>u.meds.filter(m=>k==='泊まり'||(k==='通い'&&(m==='朝'||m==='昼'))||(k==='訪問'&&m!=='昼'));
+function mgrAnalyze(date){
+  const A={safety:[],gaps:[],good:[],staff:{},use:{通い:0,泊まり:0,訪問:0,休み:0}};
+  const past=date<TODAY,now=nowHM(),prev=addDays(date,-1);
+  for(const u of DB.users){
+    const k=kubun(date,u),R=rec(date,u.id);A.use[k]++;
+    const add=(list,cat,text,lv=0)=>list.push({uid:u.id,cat,text,lv});
+    const v=lastV(R);
+    if(vBad(v)){const pv=lastV(rec(prev,u.id));add(A.safety,'バイタル',vitalTxt(v)+(vBad(pv)?'（前日も要注意値）':''),vBad(pv)?2:1)}
+    if(R){
+      MEALS.forEach(([mk,l])=>{const m=R.meals[mk];if(m&&m.main!=null&&+m.main<=5)add(A.safety,'食事',`${l} 主食${m.main}割・副食${m.side}割`)});
+      const inc=R.exc.filter(e=>/失禁/.test(e.type));if(inc.length)add(A.safety,'排泄',`失禁${inc.length}回（${inc.map(e=>e.t).join('・')}）`);
+      if(R.exc.some(e=>e.form==='水様'))add(A.safety,'排泄','水様便あり',1);
+      if(R.bath&&R.bath.type==='中止')add(A.safety,'入浴','入浴中止'+(R.bath.note?`：${R.bath.note}`:''));
+      R.notes.forEach(n=>{if(hasConcern(n.text))add(A.safety,'特記',`${n.t} ${n.text}`,1);if(GOOD_KW.test(n.text))add(A.good,'特記',`${n.t} ${n.text}`)});
+      R.visits.forEach(x=>{if(!x.note)return;if(hasConcern(x.note))add(A.safety,'訪問',`${vStart(x)} ${x.note}`,1);if(GOOD_KW.test(x.note))add(A.good,'訪問',`${vStart(x)} ${x.note}`)});
+    }
+    if(k==='休み')continue;
+    if(!v&&k!=='訪問'&&(past||now>='11:00'))add(A.gaps,'バイタル','バイタルの記録なし');
+    const miss=medsDueAt(u,k).filter(m=>!(R&&R.meds[m])&&(past||now>=MED_DUE[m]));
+    if(miss.length)add(A.gaps,'服薬',`服薬の記録なし：${miss.map(medName).join('・')}`);
+    const st=visitStatus(u,date);
+    st.pending.filter(p=>p.overdue).forEach(p=>add(A.gaps,'訪問',`${p.t} の訪問計画に実績の記録なし`,1));
+    st.vs.forEach(x=>{const iss=visitIssues(x);if(!iss.length)return;
+      add(A.gaps,'訪問',`${vStart(x)||'--:--'} の訪問：${iss.join('・')}が未記入`);
+      const by=x.by||'（担当未入力）';A.staff[by]=(A.staff[by]||0)+1});
+  }
+  A.safety.sort((a,b)=>b.lv-a.lv);A.gaps.sort((a,b)=>b.lv-a.lv);
+  A.month=mgrMonth(date);
+  return A;
+}
+/* 今月（表示日まで）の訪問記録の状況：運営指導の自己点検 */
+function mgrMonth(date){
+  const d0=pdate(date),y=d0.getFullYear(),mo=d0.getMonth();const M={days:0,visits:0,bad:0,missing:0,types:{}};
+  for(let dd=1;dd<=31;dd++){const dt=new Date(y,mo,dd);if(dt.getMonth()!==mo)break;const ds=ymd(dt);if(ds>date||ds>TODAY)break;if(!DB.records[ds])continue;M.days++;
+    for(const u of DB.users){const st=visitStatus(u,ds);M.visits+=st.vs.length;M.missing+=st.pending.filter(p=>p.overdue).length;
+      st.vs.forEach(v=>{const iss=visitIssues(v);if(iss.length){M.bad++;iss.forEach(i=>M.types[i]=(M.types[i]||0)+1)}})}}
+  M.rate=M.visits?Math.round((M.visits-M.bad)/M.visits*100):100;
+  return M;
+}
+function mgrText(A,date,nameOf=u=>u.name){
+  const L=[];const line=x=>{const u=userById(x.uid);return `・${nameOf(u)}［${x.cat}］${x.text}`};
+  L.push(`【管理者日報】${fmtDate(date)} ${DB.settings.facility||''}`);
+  L.push(`利用：通い${A.use.通い}名・泊まり${A.use.泊まり}名・訪問${A.use.訪問}名（休み${A.use.休み}名）`);
+  L.push('',`■ 安全面で確認が必要（${A.safety.length}件）`,...(A.safety.length?A.safety.map(line):['・なし']));
+  L.push('',`■ 記録の抜け・不備（${A.gaps.length}件）`,...(A.gaps.length?A.gaps.map(line):['・なし']));
+  const sf=Object.entries(A.staff).sort((a,b)=>b[1]-a[1]);
+  if(sf.length)L.push('','■ 担当者別 訪問記録の未記入',...sf.map(([s,n])=>`・${s}：${n}件`));
+  const M=A.month;
+  L.push('',`■ 今月の訪問記録（運営指導の自己点検・${M.days}日分）`,`・訪問${M.visits}件／記入漏れなし${M.rate}%／未記入あり${M.bad}件／計画に実績なし${M.missing}件`);
+  if(Object.keys(M.types).length)L.push(`・未記入の内訳：${Object.entries(M.types).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`${t}${n}件`).join('、')}`);
+  L.push('',`■ 共有したい良い出来事（${A.good.length}件）`,...(A.good.length?A.good.map(line):['・なし']));
+  return L.join('\n');
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);toast('コピーしました');return}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('コピーしました')}catch(e){toast('コピーできませんでした')}
+}
+
+/* ---- AI（Claude API） ---- */
+const AIKEY='kaigo-ai-v1';   // APIキーは記録データ（バックアップJSON）とは別に、この端末だけに保存
+const AI_MODELS=[['claude-opus-5-5','Claude Opus 5.5（標準・高品質）'],['claude-sonnet-5-5','Claude Sonnet 5.5（速い・低コスト）'],['claude-haiku-5-5','Claude Haiku 5.5（最安）']];
+function aiConf(){try{return Object.assign({key:'',model:AI_MODELS[0][0]},JSON.parse(localStorage.getItem(AIKEY)||'{}'))}catch(e){return {key:'',model:AI_MODELS[0][0]}}}
+function aiSave(c){try{localStorage.setItem(AIKEY,JSON.stringify(c))}catch(e){}}
+const AI_RESULT={};
+const AI_SYSTEM=`あなたは小規模多機能型居宅介護事業所の管理者を補佐するアシスタントです。
+介護記録アプリが記録から機械的に抽出したチェック結果を受け取り、管理者が朝礼や申し送りでそのまま読み上げられる日報を作ります。
+
+守ること
+- 渡された記録にある事実だけを書く。推測を書くときは文末に「（推測）」と付ける。
+- 診断や医学的な断定はしない。必要なら「看護師へ報告」「受診の要否を看護師と相談」のように、確認の行動として書く。
+- 利用者と職員は、渡された仮名（利用者01、職員A など）のまま書く。
+- 職員を責める書き方はしない。記録の抜けは、職員への「お願い」として書く。
+- 出力はプレーンテキスト。見出しは「■」、項目は「・」で始める。Markdown の記号（#、**、表）は使わない。
+- 全体で800字程度に収める。
+
+構成
+■ 今日いちばん大事なこと（3行以内）
+■ 安全面の確認（優先度の高い順。各項目に「誰が・何を確認するか」の提案を添える）
+■ 職員へのお願い（記録の抜け・不備。そのまま声かけに使える文で）
+■ 運営指導に向けて（今月の訪問記録の状況と、今週やっておくこと）
+■ 共有したい良い出来事`;
+/* 仮名化：利用者 → 利用者NN、職員 → 職員A… 。AIの出力は端末内で実名に戻す */
+function aiPseudo(date){
+  const users=DB.users.map(u=>({u,label:'利用者'+pad(u.id)}));
+  const staffSet=new Set([DB.settings.staff].filter(Boolean));
+  for(const d of [date,addDays(date,-1)]){const day=DB.records[d]||{};Object.values(day).forEach(R=>{
+    [...R.vitals,...Object.values(R.meals),...R.water,...R.exc,...Object.values(R.meds),...R.visits,...R.notes,R.bath].forEach(x=>{if(x&&x.by)staffSet.add(x.by)})})}
+  const col=i=>i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);
+  const staff=[...staffSet].sort((a,b)=>b.length-a.length).map((s,i)=>({s,label:'職員'+col(i)}));
+  const hide=t=>{let s=String(t);
+    users.forEach(({u,label})=>{const full=u.name,flat=u.name.replace(/\s/g,''),sur=u.name.split(/\s/)[0];
+      s=s.split(full).join(label).split(flat).join(label).split(sur+'さん').join(label+'さん').split(sur+'様').join(label+'様')});
+    staff.forEach(({s:n,label})=>{s=s.split(n).join(label)});return s};
+  const show=t=>String(t).replace(/利用者(\d{2})/g,(m,n)=>{const u=userById(+n);return u?u.name:m}).replace(/職員([A-Z]{1,2})(?![A-Z])/g,(m)=>{const f=staff.find(x=>x.label===m);return f?f.s:m});
+  return {hide,show};
+}
+function aiInput(A,date,P){
+  const ids=[...new Set([...A.safety,...A.gaps].map(x=>x.uid))];
+  const prof=ids.map(id=>{const u=userById(id);return `・利用者${pad(u.id)}：${u.care}・${u.age}歳・区分${kubun(date,u)}${u.cautions.length?'・注意事項 '+u.cautions.join('／'):''}`});
+  return P.hide(`次のチェック結果から、管理者向けの日報を作ってください。
+
+<チェック結果>
+${mgrText(A,date,u=>'利用者'+pad(u.id))}
+</チェック結果>
+
+<関係する利用者の基本情報>
+${prof.join('\n')||'・なし'}
+</関係する利用者の基本情報>`);
+}
+async function aiReport(date){
+  const c=aiConf();if(!c.key){openAiSettings(true);return}
+  const A=mgrAnalyze(date),P=aiPseudo(date);
+  AI_RESULT[date]={busy:true};renderMgr();
+  const fb=c.model!=='claude-haiku-5-5';   // 安全判定で断られたときに別モデルで再試行（Haiku は非対応）
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:Object.assign({'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'},fb?{'anthropic-beta':'server-side-fallback-2026-07-01'}:{}),
+      body:JSON.stringify(Object.assign({model:c.model,max_tokens:16000,output_config:{effort:'medium'},system:AI_SYSTEM,messages:[{role:'user',content:aiInput(A,date,P)}]},fb?{fallbacks:'default'}:{}))});
+    const j=await res.json().catch(()=>null);
+    if(!res.ok){const msg=j&&j.error&&j.error.message||'';
+      throw new Error(res.status===401?'APIキーが正しくありません。設定を確認してください。':res.status===429?'利用の上限に達しました。しばらく待ってからもう一度お試しください。':res.status===529||res.status>=500?'AIのサーバーが混み合っています。少し待ってからもう一度お試しください。':`エラー（${res.status}）${msg}`)}
+    if(j.stop_reason==='refusal')throw new Error('AIがこの内容のまとめを辞退しました。チェック結果の日報テキストをお使いください。');
+    const text=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+    if(!text)throw new Error('AIから文章が返ってきませんでした。もう一度お試しください。');
+    AI_RESULT[date]={text:P.show(text),at:nowHM(),model:j.model||c.model};
+  }catch(e){AI_RESULT[date]={err:e&&e.message&&!/Failed to fetch|NetworkError|Load failed/.test(e.message)?e.message:'通信できませんでした。インターネット接続を確認してください。'}}
+  if(S.view==='mgr')renderMgr();
+}
+function openAiSettings(fromRun){
+  const c=aiConf();
+  openModal('AIの設定',`
+   ${fromRun?'<p style="margin:0 0 12px;font-weight:700">AIでまとめるには、Claude の APIキーが必要です。</p>':''}
+   <div class="sec"><label for="aiKey">Claude APIキー</label><input id="aiKey" type="password" value="${esc(c.key)}" placeholder="sk-ant-…" autocomplete="off" style="width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px">
+    <p class="muted">Claude Console（platform.claude.com）の「API Keys」で発行できます。APIの利用料は Console の請求先に従量でかかります。キーはこの端末にだけ保存され、バックアップのJSONには含まれません。</p></div>
+   <div class="sec"><label for="aiModel">使うモデル</label><select id="aiModel" style="width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 10px">${AI_MODELS.map(([v,l])=>`<option value="${v}" ${v===c.model?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
+   <div class="sec"><div class="lab">AIに送る内容</div><p class="muted" style="margin:0">チェック結果と、関係する利用者の要介護度・年齢・注意事項だけを送ります。利用者名・職員名は「利用者07」「職員B」のような仮名に置き換えてから送り、返ってきた文章をこの端末の中で実名に戻します。実際の利用者情報で使う前に、法人の個人情報の取り扱い方針を必ず確認してください。</p></div>
+   <div class="row2"><button class="pri" id="aiSaveBtn">保存</button></div>
+   ${c.key?'<button class="sec2" id="aiDel" style="margin-top:12px">APIキーを削除</button>':''}`,root=>{
+    root.querySelector('#aiSaveBtn').onclick=()=>{aiSave({key:root.querySelector('#aiKey').value.trim(),model:root.querySelector('#aiModel').value});closeLayer();toast('AIの設定を保存しました');if(fromRun&&aiConf().key)aiReport(S.date);else if(S.view==='mgr')renderMgr()};
+    const del=root.querySelector('#aiDel');if(del)del.onclick=()=>{aiSave({key:'',model:c.model});closeLayer();toast('APIキーを削除しました');if(S.view==='mgr')renderMgr()};
+  });
+}
+
+function renderMgr(){
+  const date=S.date,A=mgrAnalyze(date),M=A.month,ai=AI_RESULT[date];
+  const nm=id=>{const u=userById(id);return u?u.name:''};
+  const list=(L,empty)=>L.length?`<ul class="mlist">${L.map(x=>`<li class="${x.lv>=2?'hi2':x.lv?'hi':''}"><button class="mn" data-u="${x.uid}">${esc(nm(x.uid))}</button><span class="mc">${esc(x.cat)}</span><span class="mt">${esc(x.text)}</span></li>`).join('')}</ul>`:`<p class="muted mempty">${empty}</p>`;
+  const sf=Object.entries(A.staff).sort((a,b)=>b[1]-a[1]);
+  const stat=(n,l,warn)=>`<div class="stat ${warn&&n?'warn':''}"><b>${n}</b><span>${l}</span></div>`;
+  $('#mgrView').innerHTML=`<div class="gut">
+   <div class="ph"><button class="back" data-a="back">${ICON.back}一覧</button>
+    <div style="flex:1;min-width:200px"><h1>管理者ボード</h1><div class="kana">${S.date===TODAY?'今日 ':''}${esc(fmtDate(date))}の記録を自動でチェックしました</div></div>
+    <div class="mact"><button class="sec2" data-a="copy">日報をコピー</button><button class="sec2" data-a="aiset" aria-label="AIの設定">AI設定</button></div></div>
+   <div class="msum">${stat(A.use.通い+A.use.泊まり+A.use.訪問,'利用者')}${stat(A.safety.length,'安全の確認',1)}${stat(A.gaps.length,'記録の抜け',1)}${stat(M.rate+'<small style="font-size:12px">%</small>','今月 訪問記録の充足')}${stat(A.good.length,'良い出来事')}</div>
+   <section class="panel aipanel"><div class="aih"><h2>AIまとめ（管理者日報）</h2><button class="pri aibtn" data-a="ai" ${ai&&ai.busy?'disabled':''}>${ai&&ai.busy?'まとめています…':ai&&ai.text?'もう一度まとめる':'AIで日報にまとめる'}</button></div>
+    ${ai&&ai.busy?'<p class="muted">チェック結果を仮名にしてAIに送っています。30秒ほどかかることがあります。</p>':ai&&ai.err?`<p class="aierr">${esc(ai.err)}</p>`:ai&&ai.text?`<div class="aiout">${esc(ai.text)}</div><div class="aif"><span class="muted">${esc(ai.at)} 作成・AIの下書きです。内容を確認してから使ってください。</span><button class="sec2" data-a="aicopy">コピー</button></div>`:'<p class="muted" style="margin:0 0 6px">下のチェック結果を、朝礼や申し送りでそのまま読める文章にまとめます。利用者名・職員名は仮名にして送ります。</p>'}
+   </section>
+   <div class="cols mcols">
+    <section class="panel"><h2>安全面で確認が必要 <span class="cnt">${A.safety.length}</span></h2>${list(A.safety,'気になる記録はありません。')}</section>
+    <section class="panel"><h2>記録の抜け・不備 <span class="cnt">${A.gaps.length}</span></h2>${list(A.gaps,'記録の抜けはありません。')}</section>
+    <section class="panel"><h2>運営指導の自己点検（${pdate(date).getMonth()+1}月の訪問記録）</h2>
+     <div class="meter" role="img" aria-label="記入漏れなし ${M.rate}%"><i style="width:${M.rate}%"></i></div>
+     <ul class="mkv"><li><span>集計した日数</span><b>${M.days}日</b></li><li><span>訪問の記録</span><b>${M.visits}件</b></li><li><span>記入漏れなし</span><b>${M.rate}%</b></li><li class="${M.bad?'w':''}"><span>未記入の項目あり</span><b>${M.bad}件</b></li><li class="${M.missing?'w':''}"><span>計画に実績の記録なし</span><b>${M.missing}件</b></li></ul>
+     ${Object.keys(M.types).length?`<p class="muted">未記入の内訳：${esc(Object.entries(M.types).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`${t} ${n}件`).join('、'))}</p>`:''}
+     ${sf.length?`<h3 class="mh3">今日の担当者別 未記入</h3><ul class="mkv">${sf.map(([s,n])=>`<li><span>${esc(s)}</span><b>${n}件</b></li>`).join('')}</ul>`:''}
+     <button class="sec2" data-a="vcsv" style="margin-top:8px">${pdate(date).getMonth()+1}月の訪問記録CSV</button></section>
+    <section class="panel"><h2>共有したい良い出来事 <span class="cnt">${A.good.length}</span></h2>${list(A.good,'特記事項に良い出来事の記録はありません。')}</section>
+   </div>
+   <p class="foot">チェックは記録から機械的に行っています（体温37.5℃以上・血圧160以上など、食事5割以下、失禁、入浴中止、特記の「痛み・転倒・むせ」等の言葉、服薬・バイタル・訪問の記録漏れ）。最終的な判断は管理者が行ってください。表示中のデータはすべて架空です。</p></div>`;
+}
+$('#mgrView').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.u){location.hash='u'+t.dataset.u;return}
+  const a=t.dataset.a;
+  if(a==='back')location.hash='';
+  else if(a==='copy')copyText(mgrText(mgrAnalyze(S.date),S.date));
+  else if(a==='ai')aiReport(S.date);
+  else if(a==='aiset')openAiSettings(false);
+  else if(a==='aicopy'){const r=AI_RESULT[S.date];if(r&&r.text)copyText(r.text)}
+  else if(a==='vcsv')saveFile(`visits_${S.date.slice(0,7)}.csv`,visitCsvForMonth(S.date),'text/csv');
+});
+
 /* ========== settings ========== */
 function csvForDate(date){
   const head=['利用者','区分','体温','血圧上','血圧下','脈拍','SpO2','朝食主','朝食副','昼食主','昼食副','夕食主','夕食副','水分ml','排尿','排便','失禁','入浴','服薬','訪問','特記'];
@@ -969,11 +1199,12 @@ $('#nextDay').onclick=()=>{S.date=addDays(S.date,1);renderAll()};
 $('#dateLabel').onclick=()=>{S.date=TODAY;renderAll()};
 $('#globalMic').onclick=()=>globalVoice();
 $('#settingsBtn').onclick=()=>openSettings();
+$('#mgrBtn').onclick=()=>{location.hash=location.hash==='#mgr'?'':'mgr'};
 function route(){
   const m=location.hash.match(/^#u(\d+)$/);
-  if(m&&userById(m[1])){S.view='person';S.uid=+m[1]}else{S.view='list';S.uid=null}
-  $('#listView').style.display=S.view==='list'?'flex':'none';$('#personView').hidden=S.view!=='person';
-  closeLayer();renderAll();if(S.view==='person')$('#personView').scrollTop=0;
+  if(m&&userById(m[1])){S.view='person';S.uid=+m[1]}else if(location.hash==='#mgr'){S.view='mgr';S.uid=null}else{S.view='list';S.uid=null}
+  $('#listView').style.display=S.view==='list'?'flex':'none';$('#personView').hidden=S.view!=='person';$('#mgrView').hidden=S.view!=='mgr';
+  closeLayer();renderAll();if(S.view==='person')$('#personView').scrollTop=0;if(S.view==='mgr')$('#mgrView').scrollTop=0;
 }
 window.addEventListener('hashchange',route);
 load();route();
