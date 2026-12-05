@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="管理職AI">
+<meta name="theme-color" content="#fbf7ef">
+<link rel="manifest" href="ai.webmanifest">
+<link rel="icon" href="ai-icon.svg">
+<link rel="apple-touch-icon" href="ai-icon.svg">
+<title>管理職AI</title>
+<style>
+/* VOICE a friendly senior colleague who remembers everything the manager knows
+   IDEA the department board: one character at the top, six departments as tiles below
+   COLOUR warm paper white, sun-yellow character, deep green lead (shared with ケア記録), one tint per department
+   TYPE system Japanese sans, heavy weights for titles
+   LAYOUT phone-first single column; tiles 2x3; chat with sticky composer */
+:root{--bg:#fbf7ef;--card:#ffffff;--ink:#1d1a16;--sub:#6b645a;--line:#e8e1d4;--soft:#f3eee4;--lead:#0b7a4f;--lead-ink:#fff;--leadsoft:#e3f3ea;--sun:#ffc94d;--sunsoft:#fff3d1;--warn:#c62828;--warnsoft:#fde8e8;--amber:#9a5a00;--shadow:0 6px 24px rgba(60,40,10,.10);
+ --c-rule:#3a62c9;--c-org:#c2477a;--c-site:#0b7a4f;--c-it:#5b5f73;--c-biz:#b06a00;--c-judge:#6a4fc0;--c-all:#0b7a4f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15130f;--card:#1e1b16;--ink:#f1ece3;--sub:#a99f90;--line:#332e26;--soft:#262219;--lead:#3fbf86;--lead-ink:#06140d;--leadsoft:#163327;--sun:#ffc94d;--sunsoft:#3a3015;--warn:#ff7a7a;--warnsoft:#3a1a1a;--amber:#ffb84d;--shadow:0 6px 24px rgba(0,0,0,.5);
+ --c-rule:#8fa8ff;--c-org:#ff8fbd;--c-site:#3fbf86;--c-it:#b3b8cc;--c-biz:#ffb84d;--c-judge:#b9a4ff;--c-all:#3fbf86}}
+:root[data-theme=dark]{--bg:#15130f;--card:#1e1b16;--ink:#f1ece3;--sub:#a99f90;--line:#332e26;--soft:#262219;--lead:#3fbf86;--lead-ink:#06140d;--leadsoft:#163327;--sun:#ffc94d;--sunsoft:#3a3015;--warn:#ff7a7a;--warnsoft:#3a1a1a;--amber:#ffb84d;--shadow:0 6px 24px rgba(0,0,0,.5);
+ --c-rule:#8fa8ff;--c-org:#ff8fbd;--c-site:#3fbf86;--c-it:#b3b8cc;--c-biz:#ffb84d;--c-judge:#b9a4ff;--c-all:#3fbf86}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card)}
+a{color:var(--lead)}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{flex:none;padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:6px;background:var(--bg)}
+header.top .wrap{display:flex;align-items:center;gap:8px;min-height:48px}
+.hb{border:1px solid var(--line);background:var(--card);border-radius:999px;height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-weight:700}
+.htitle{flex:1;font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.pad{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
+/* character */
+.chara{display:block}
+.chara.bob{animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.chara.bob{animation:none}}
+/* home */
+.hero{display:flex;align-items:flex-end;gap:12px;padding:8px 0 14px}
+.hero .chara{width:96px;height:96px}
+.bubble{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);flex:1;margin-bottom:12px}
+.bubble:before{content:"";position:absolute;left:-8px;bottom:18px;width:14px;height:14px;background:var(--card);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.bubble b{display:block;font-size:13px;color:var(--sub)}
+.ask{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 16px;box-shadow:var(--shadow);margin-bottom:18px}
+.ask input{flex:1;border:0;background:none;outline:none;height:44px}
+.rb{border:0;border-radius:999px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:var(--soft)}
+.rb.go{background:var(--lead);color:var(--lead-ink)}
+.rb.on{background:var(--warn);color:#fff}
+.board{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px;box-shadow:var(--shadow)}
+.core{width:100%;border:0;border-radius:18px;background:var(--soft);padding:18px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.core .chara{width:64px;height:64px}
+.core h2{margin:4px 0 0;font-size:20px;font-weight:800}
+.core span{color:var(--sub);font-size:14px}
+.arrow{text-align:center;color:var(--sub);padding:4px 0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:118px;position:relative}
+.tile .ti{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--dc);background:color-mix(in srgb,var(--dc) 14%,transparent);margin-bottom:4px}
+.tile b{font-size:17px;line-height:1.3}
+.tile span{font-size:13px;color:var(--sub);line-height:1.4}
+.tile .kn{position:absolute;top:12px;right:12px;font-size:11px;color:var(--sub);font-weight:700}
+.tile:active,.core:active{transform:scale(.98)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.lk{border:1px solid var(--line);background:var(--card);border-radius:12px;height:46px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;color:var(--ink)}
+.note{font-size:12px;color:var(--sub);margin-top:14px}
+/* dept chat */
+#dept{display:flex;flex-direction:column;overflow:hidden}
+.dhead{display:flex;align-items:center;gap:10px;padding:6px 0 10px}
+.dhead .ti{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--dc);background:color-mix(in srgb,var(--dc) 14%,transparent)}
+.dhead h1{margin:0;font-size:20px;line-height:1.2}
+.dhead p{margin:0;font-size:13px;color:var(--sub)}
+.chat{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.msg{display:flex;gap:8px;margin:12px 0;align-items:flex-start}
+.msg .av{flex:none;width:44px;height:44px}
+.msg.me{justify-content:flex-end}
+.msg.me .bub{background:var(--lead);color:var(--lead-ink);border-color:transparent;border-radius:18px 18px 4px 18px;max-width:82%}
+.bub{background:var(--card);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:10px 14px;max-width:calc(100% - 52px);box-shadow:var(--shadow)}
+.bub .who{font-size:12px;font-weight:800;color:var(--sub)}
+.txt{white-space:pre-wrap;word-break:break-word}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700;text-align:left;color:var(--dc,var(--lead))}
+.flow{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--soft)}
+.flow .ft{font-weight:800;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.fs{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:2px solid var(--dc,var(--lead));border-radius:12px;padding:8px 10px}
+.fs>b{flex:none;width:26px;height:26px;border-radius:999px;background:var(--dc,var(--lead));color:var(--card);display:flex;align-items:center;justify-content:center;font-size:14px}
+.fs.k-check{border-style:dashed}
+.fs.k-check>b{border-radius:6px;transform:rotate(45deg)}.fs.k-check>b>i{transform:rotate(-45deg);font-style:normal}
+.fs.k-stop{border-color:var(--warn);background:var(--warnsoft)}.fs.k-stop>b{background:var(--warn)}
+.fl{font-weight:800;line-height:1.35}
+.fd{font-size:14px;color:var(--sub);line-height:1.45}
+.fa{text-align:center;color:var(--sub);line-height:1;padding:3px 0;font-size:18px}
+.srcs{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.src{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);text-align:left;width:100%}
+.src img{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none}
+.src .sic{width:44px;height:44px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--dc,var(--lead))}
+.src b{display:block;font-size:14px;line-height:1.3}
+.src span{font-size:12px;color:var(--sub)}
+.esc{margin-top:10px;border-radius:12px;padding:8px 12px;background:var(--sunsoft);color:var(--amber);font-weight:700;font-size:14px}
+.emerg{border:2px solid var(--warn);background:var(--warnsoft);border-radius:16px;padding:12px 14px;margin:12px 0}
+.emerg h3{margin:0 0 6px;color:var(--warn);font-size:17px}
+.err{color:var(--warn);font-weight:700}
+.composer{flex:none;border-top:1px solid var(--line);background:var(--bg);padding-top:8px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+.composer .row{display:flex;gap:8px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px 6px 6px 14px}
+.composer textarea{flex:1;border:0;outline:none;resize:none;min-height:44px;max-height:140px;padding:10px 0;background:none;line-height:1.5}
+.priv{font-size:11px;color:var(--sub);text-align:center;margin-top:4px}
+/* knowledge */
+.klist{display:flex;flex-direction:column;gap:8px}
+.kitem{display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;text-align:left;width:100%}
+.kitem img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none}
+.kitem .sic{width:56px;height:56px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--dc)}
+.kitem b{display:block;line-height:1.35}
+.kitem span{font-size:13px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--sunsoft);color:var(--amber);margin-left:6px;vertical-align:2px}
+.pri{width:100%;border:0;background:var(--lead);color:var(--lead-ink);height:52px;border-radius:14px;font-size:17px;font-weight:800}
+.pri:disabled{opacity:.6}
+.sec{border:1px solid var(--line);background:var(--card);height:46px;border-radius:12px;padding:0 14px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.sec.danger{color:var(--warn)}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
+.fld input,.fld select{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.fld textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;line-height:1.6;resize:vertical}
+.muted{color:var(--sub);font-size:13px}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.artimg{width:100%;border-radius:14px;border:1px solid var(--line);margin:4px 0 10px}
+.artbody{white-space:pre-wrap;line-height:1.75}
+/* modal & toast */
+.scrim{position:fixed;inset:0;background:rgba(20,14,4,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:92%;border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.sh{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}
+.sh h3{flex:1;margin:0;font-size:18px}
+.sb{overflow:auto;padding:4px 16px calc(env(safe-area-inset-bottom,0px) + 20px)}
+@media(min-width:760px){.scrim{align-items:center}.sheet{border-radius:22px}}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:30;max-width:90%}
+@media(max-width:380px){.tile{min-height:108px;padding:12px}.tile b{font-size:16px}.hero .chara{width:80px;height:80px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <button class="hb" id="backBtn" aria-label="もどる" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <div class="htitle" id="htitle">管理職AI</div>
+  <button class="hb" id="setBtn" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div></header>
+<main id="home" class="pad"></main>
+<main id="dept" hidden></main>
+<main id="kb" class="pad" hidden></main>
+<div id="layer"></div>
+<script>
+{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+/* ========== キャラクター（オリジナル：おひさまの「ひなた」） ========== */
+function chara(mood='normal',cls=''){
+  const eye={normal:'<ellipse cx="37" cy="55" rx="3.8" ry="4.8" fill="#3b2a1a"/><ellipse cx="63" cy="55" rx="3.8" ry="4.8" fill="#3b2a1a"/><circle cx="38.3" cy="53.4" r="1.3" fill="#fff"/><circle cx="64.3" cy="53.4" r="1.3" fill="#fff"/>',
+    happy:'<path d="M32 57q5-7 10 0M58 57q5-7 10 0" stroke="#3b2a1a" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    think:'<ellipse cx="39" cy="53" rx="3.6" ry="4.6" fill="#3b2a1a"/><ellipse cx="65" cy="53" rx="3.6" ry="4.6" fill="#3b2a1a"/><circle cx="40.4" cy="51.3" r="1.3" fill="#fff"/><circle cx="66.4" cy="51.3" r="1.3" fill="#fff"/>',
+    worry:'<ellipse cx="37" cy="57" rx="3.6" ry="4.4" fill="#3b2a1a"/><ellipse cx="63" cy="57" rx="3.6" ry="4.4" fill="#3b2a1a"/><path d="M31 47l10 3M69 47l-10 3" stroke="#3b2a1a" stroke-width="2.6" stroke-linecap="round"/>'}[mood]||'';
+  const mouth={normal:'<path d="M43 67q7 6 14 0" stroke="#3b2a1a" stroke-width="2.8" fill="none" stroke-linecap="round"/>',
+    happy:'<path d="M41 65q9 13 18 0z" fill="#b8473a"/><path d="M45 69q5 3 10 0" fill="#ff9b8a"/>',
+    think:'<circle cx="56" cy="68" r="3.2" fill="none" stroke="#3b2a1a" stroke-width="2.6"/>',
+    worry:'<path d="M43 70q3.5-3 7 0t7 0" stroke="#3b2a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'}[mood]||'';
+  const extra=mood==='think'?'<circle cx="82" cy="30" r="3" fill="#c9b27a"/><circle cx="89" cy="22" r="2.2" fill="#c9b27a"/><circle cx="94" cy="15" r="1.6" fill="#c9b27a"/>':mood==='happy'?'<path d="M86 34l3-7 3 7-7-3 8 0z" fill="#ffd977"/>':'';
+  return `<svg class="chara ${cls}" viewBox="0 0 100 100" role="img" aria-label="${esc(C().name)}">
+   <path d="M50 20V9" stroke="#3f9a5c" stroke-width="3" stroke-linecap="round"/>
+   <path d="M50 12c-8-7-17-4-17-4s3 9 13 8z" fill="#5cbf7a"/><path d="M50 10c7-7 16-5 16-5s-2 9-12 9z" fill="#49ad68"/>
+   <circle cx="50" cy="58" r="36" fill="#ffc94d"/><path d="M22 66a36 36 0 0 0 56 0" fill="#ffb627" opacity=".55"/>
+   <ellipse cx="29" cy="65" rx="6" ry="3.6" fill="#ff8f7a" opacity=".55"/><ellipse cx="71" cy="65" rx="6" ry="3.6" fill="#ff8f7a" opacity=".55"/>
+   ${eye}${mouth}${extra}</svg>`;
+}
+
+/* ========== 部署 ========== */
+const IC={
+ rule:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5M8 7h8"/>',
+ org:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9 11h2l1-2 1.5 4 1-2H16"/>',
+ site:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/>',
+ it:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ biz:'<path d="M4 20V14M9 20V10M14 20v-6M19 20V6M4 9l5-4 5 4 6-5"/>',
+ judge:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+ all:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+ doc:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ send:'<path d="M5 12h13M13 6l6 6-6 6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5"/>',
+ flow:'<rect x="4" y="3" width="10" height="5" rx="1.5"/><rect x="10" y="16" width="10" height="5" rx="1.5"/><path d="M9 8v5h6v3"/>'};
+const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24">${IC[k]||''}</svg>`;
+const DEPTS=[
+ {id:'rule',name:'ルール・制度',sub:'就業規則・介護保険・加算',chips:['有給休暇はどうやって申請する？','小多機の定員の決まりは？','加算の要件はどこで確認する？']},
+ {id:'org',name:'組織マネジメント',sub:'心理的安全性・職員対応',chips:['新人さんへの声かけのコツは？','職員どうしがもめているときは？','面談はどう進めればいい？']},
+ {id:'site',name:'現場管理',sub:'申し送り・事故・業務確認',chips:['事故が起きたときの流れは？','申し送りはどう書けばいい？','今日の記録で気になることは？']},
+ {id:'it',name:'ITサポート',sub:'パソコン・GWSの操作',chips:['Googleドライブでファイルを共有したい','パスワードを忘れた','ケア記録アプリの使い方']},
+ {id:'biz',name:'経営管理',sub:'稼働率・売上・人員配置',chips:['今週の利用状況を教えて','稼働率ってどう計算する？','人員配置で気をつけることは？']},
+ {id:'judge',name:'判断支援',sub:'困ったときの相談相手',chips:['報告すべきか迷っています','ご家族から要望を受けました','急な欠勤が出ました']}];
+const ALL={id:'all',name:'なんでも相談',sub:'ぜんぶの部署の知識から答えます',chips:['新人が最初に覚えることは？','管理者が大事にしていることは？','事故が起きたときの流れは？']};
+const dept=id=>id==='all'?ALL:DEPTS.find(d=>d.id===id);
+
+/* ========== ナレッジ（例文。事業所の内容に書き換えて使う） ========== */
+const SEED=[
+ {id:'r1',d:'rule',title:'有給休暇の申請',body:`・申請は、取りたい日の2週間前までに勤務表の「希望」欄へ記入し、リーダーに口頭でも伝える。
+・急な体調不良のときは、始業1時間前までに電話でリーダーへ。メッセージだけで済ませない。
+・有給の残り日数は、毎月の給与明細に書いてあります。
+※サンプルです。事業所の就業規則に合わせて書き換えてください。`},
+ {id:'r2',d:'rule',title:'小規模多機能型居宅介護の基本',body:`・「通い」「泊まり」「訪問」を、同じ事業所・なじみの職員で組み合わせて提供するサービス。
+・登録定員は29名以下。通い・泊まりの定員は、登録定員にあわせて運営規程で決めている。
+・介護報酬は月単位の定額（要介護度別）に、算定している加算が上乗せされる。
+※細かい要件・単位数は、必ず最新の厚生労働省の通知や保険者（市町村）の資料で確認してください。`},
+ {id:'r3',d:'rule',title:'加算の確認のしかた',body:`・当事業所で算定している加算と、その要件・必要な記録は「加算一覧表」（事務所の青いファイル）にまとめてある。
+・要件を満たしているかの確認は、毎月末に管理者と計画作成担当者で行う。
+・分からないときは自分で判断せず、管理者へ。
+※サンプルです。加算名と要件をここに書き足してください。`},
+ {id:'o1',d:'org',title:'心理的安全性 5つの約束',body:`1. 「いつもと違う」は小さなことでも言ってよい。報告が多すぎて怒る人はいない。
+2. ミスを責めない。「なぜ起きたか」を仕組みで考える。
+3. 新人の質問は歓迎。「前に言ったよね」は言わない。
+4. 意見がぶつかったら、利用者にとってどうかで決める。
+5. 「ありがとう」を一日一回は言葉にする。`},
+ {id:'o2',d:'org',title:'職員面談の進め方',body:`・時間は30分。最初の5分は雑談でよい。
+・聞く:話す＝7:3。まず「最近どう？」「困っていることは？」から。
+・良かった点を具体的に1つ以上伝える（記録や場面をもとに）。
+・課題は1つにしぼり、次の面談までにやることを一緒に決める。
+・面談の記録は当日中に。本人に見せられない言葉は書かない。`,
+  flow:[{label:'雑談で緊張をほぐす',detail:'最初の5分',kind:'step'},{label:'困りごとを聞く',detail:'聞く7：話す3',kind:'step'},{label:'良かった点を伝える',detail:'具体的な場面で',kind:'step'},{label:'課題を1つにしぼる',detail:'次までにやることを決める',kind:'check'},{label:'当日中に記録',detail:'本人に見せられる言葉で',kind:'step'}]},
+ {id:'s1',d:'site',title:'事故が起きたときの流れ',body:`・まず利用者の安全確保。動かす前に意識・呼吸・痛み・出血を確認。
+・命に関わるときはすぐ119番。同時にほかの職員を呼ぶ。
+・看護師 → 管理者 → ご家族 の順に連絡。
+・事故報告書は当日中に下書き。確定は管理者。
+・翌日の申し送りで共有し、再発防止を一緒に考える。`,
+  flow:[{label:'安全を確保',detail:'動かす前に意識・呼吸・痛み・出血を確認',kind:'step'},{label:'命に関わる？',detail:'意識・呼吸の異常、大量出血など',kind:'check'},{label:'すぐ119番',detail:'ほかの職員を大声で呼ぶ',kind:'stop'},{label:'看護師→管理者→家族',detail:'この順番で連絡',kind:'step'},{label:'事故報告書の下書き',detail:'当日中。確定は管理者',kind:'step'},{label:'申し送りで共有',detail:'再発防止を一緒に考える',kind:'step'}]},
+ {id:'s2',d:'site',title:'申し送りの書き方',body:`・「事実」「解釈（自分の考え）」「要確認」「次の対応」に分けて書く。
+・事実は、見たこと・聞いたこと・測った数字だけ。「〜と思われる」は解釈の欄へ。
+・次の対応は「誰が・いつまでに・何を」まで書く。
+例）事実：昼食3割。「お腹が張る」と発言。　解釈：便秘ぎみかもしれない。　要確認：最終排便日。　次の対応：夕方に看護師が腹部の確認。`},
+ {id:'i1',d:'it',title:'Googleドライブでファイルを共有する',body:`・共有したいファイルを長押し（パソコンは右クリック）→「共有」。
+・相手のメールアドレスを入れ、権限を「閲覧者」か「編集者」から選ぶ。
+・利用者の個人情報が入ったファイルは、法人のアカウントどうしでのみ共有。個人のGmailには送らない。
+・「リンクを知っている全員」は使わない。`,
+  flow:[{label:'ファイルを長押し',detail:'パソコンは右クリック',kind:'step'},{label:'「共有」を押す',detail:'',kind:'step'},{label:'メールアドレスを入力',detail:'法人のアカウントだけ',kind:'step'},{label:'権限を選ぶ',detail:'閲覧者 or 編集者',kind:'check'},{label:'「リンクを知っている全員」はNG',detail:'個人情報が漏れるおそれ',kind:'stop'}]},
+ {id:'i2',d:'it',title:'パスワードを忘れたとき',body:`・Googleアカウント：ログイン画面の「パスワードをお忘れの場合」→ 本人確認。できないときは法人のIT担当へ。
+・ケア記録アプリ：ログインはありません（試作版）。
+・パスワードを紙に書いて机に貼らない。人に教えない。`},
+ {id:'i3',d:'it',title:'ケア記録アプリの使い方（要点）',body:`・一覧の表で、セルを押すと大きなボタンで入力できる。服薬は一覧のボタンを押すだけ。
+・上の「音声で記録」で「○○さん 体温36.8」のように話すと記録できる。
+・「一括入力」で、同じ値（例：昼食10割）を続けて記録できる。
+・赤い表示は要注意のバイタルや、記録漏れ。`},
+ {id:'b1',d:'biz',title:'稼働率の見方',body:`・登録率＝登録者数 ÷ 登録定員（29名）。小多機の収入は登録者数でほぼ決まるので、最重要の数字。
+・通いの稼働＝1日の通いの人数 ÷ 通い定員。泊まりも同じ。
+・登録者が減りそうなとき（入院・施設入所の相談）は、早めに管理者へ。新規の相談はケアマネや地域包括とのつながりから。`},
+ {id:'b2',d:'biz',title:'人員配置の考え方',body:`・日中は、通いの利用者数に応じた介護職員と、訪問を担当する職員が必要。夜間は夜勤と宿直の体制。
+・急な欠勤で基準を下回りそうなときは、リーダーが当日の勤務者で調整し、難しければすぐ管理者へ。
+※正確な基準は運営規程と最新の基準省令で確認してください。`},
+ {id:'j1',d:'judge',title:'迷ったときの考え方',body:`・迷ったら利用者の安全を優先。次にご家族への説明、最後に記録。
+・一人で抱えず、近くの職員と一緒に判断する。
+・契約・苦情への回答・事故報告書の確定・受診の決定・職員の処分は、管理者が決める。
+・急ぎの判断で記録を残したいときは、ケア記録アプリの「管理者代理AI」で相談すると、管理者が戻ったあとに確認してもらえる。`}];
+const TONES={senpai:'やさしい先輩（「〜だよ」「〜しようね」とくだけた口調。励ましを一言添える）',polite:'ていねい（「〜です」「〜ましょう」。落ち着いた話し方）',genki:'元気（明るく前向き。「！」を適度に使う）'};
+const KEY='kanri-ai-v1',AIKEY='kaigo-ai-v1',CAREKEY='kaigo-proto-v1',SUMKEY='kaigo-summary-v1';
+let ST=null;
+function load(){try{ST=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){ST=null}
+  if(!ST||!ST.arts)ST={chara:{name:'ひなた',tone:'senpai',memo:'管理者の考え方を受け継いだ、事業所みんなの相談役。困っている人を見ると放っておけない。'},arts:SEED.map(a=>({...a,sample:true})),chats:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST));return true}catch(e){toast('端末の保存容量がいっぱいです。画像の多い記事を減らしてください');return false}}
+const C=()=>ST.chara;
+const aiConf=()=>{try{return Object.assign({key:'',model:'claude-opus-5-5'},JSON.parse(localStorage.getItem(AIKEY)||'{}'))}catch(e){return {key:'',model:'claude-opus-5-5'}}};
+const careDB=()=>{try{return JSON.parse(localStorage.getItem(CAREKEY)||'null')}catch(e){return null}};
+const summary=()=>{try{return JSON.parse(localStorage.getItem(SUMKEY)||'null')}catch(e){return null}};
+const artsOf=d=>d==='all'?ST.arts:ST.arts.filter(a=>a.d===d);
+
+/* ========== 共通UI ========== */
+let toastT=0;
+function toast(m){clearTimeout(toastT);let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2600)}
+function closeLayer(){$('#layer').innerHTML=''}
+function modal(title,body,bind){
+  $('#layer').innerHTML=`<div class="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sh"><h3>${esc(title)}</h3><button class="hb" data-x aria-label="閉じる">${ic('x')}</button></div><div class="sb">${body}</div></div></div>`;
+  const s=$('#layer .scrim');s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-x]'))closeLayer()});bind&&bind(s);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLayer()});
+
+/* ========== ホーム ========== */
+function greet(){const h=new Date().getHours();return h<10?'おはようございます':h<17?'こんにちは':'おつかれさまです'}
+function renderHome(){
+  const cnt=d=>ST.arts.filter(a=>a.d===d).length;
+  $('#home').innerHTML=`<div class="wrap">
+   <div class="hero">${chara('happy')}<div class="bubble"><b>${esc(C().name)}（管理者代理AI）</b>${greet()}！ 管理者から教わったこと、ぜんぶ覚えてるよ。困ったらなんでも聞いてね。</div></div>
+   <form class="ask" id="homeAsk"><input id="homeQ" placeholder="${esc(C().name)}に聞いてみる" autocomplete="off" aria-label="質問"><button type="button" class="rb" data-mic="homeQ" aria-label="声で入力">${ic('mic')}</button><button class="rb go" aria-label="送信">${ic('send')}</button></form>
+   <div class="board">
+    <button class="core" data-go="all">${chara('normal')}<h2>${esc(C().name)}（管理者代理AI）</h2><span>管理者の知識・判断基準・価値観</span></button>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <div class="tiles">${DEPTS.map(d=>`<button class="tile" data-go="${d.id}" style="--dc:var(--c-${d.id})"><span class="kn">${cnt(d.id)}件</span><span class="ti">${ic(d.id)}</span><b>${esc(d.name)}</b><span>${esc(d.sub)}</span></button>`).join('')}</div>
+   </div>
+   <div class="links"><a class="lk" href="index.html">${ic('site')}ケア記録を開く</a><a class="lk" href="index.html#ask">${ic('judge')}相談を記録に残す（管理者代理AI）</a><button class="lk" data-kb="all">${ic('book')}ナレッジを編集</button></div>
+   <p class="note">${esc(C().name)}の答えは、管理者が登録したナレッジにもとづく手助けです。命に関わるときはAIより先に119番と看護師へ。</p></div>`;
+}
+
+/* ========== 部署チャット ========== */
+const VIEW={d:null,busy:false,listening:null};
+function srcCard(id){const a=ST.arts.find(x=>x.id===id);if(!a)return '';const d=dept(a.d);
+  return `<button class="src" data-art="${a.id}" style="--dc:var(--c-${a.d})">${a.img?`<img src="${a.img}" alt="">`:`<span class="sic">${ic(a.flow?'flow':'doc')}</span>`}<div><b>${esc(a.title)}</b><span>${esc(d?d.name:'')}のマニュアル・タップで開く</span></div></button>`}
+function flowHtml(title,steps){if(!steps||!steps.length)return '';
+  return `<div class="flow"><div class="ft">${ic('flow')}${esc(title||'手順')}</div>${steps.map((s,i)=>`<div class="fs k-${esc(s.kind||'step')}"><b><i>${s.kind==='stop'?'!':i+1}</i></b><div><div class="fl">${esc(s.label)}</div>${s.detail?`<div class="fd">${esc(s.detail)}</div>`:''}</div></div>${i<steps.length-1?'<div class="fa" aria-hidden="true">↓</div>':''}`).join('')}</div>`}
+function msgHtml(m){
+  if(m.role==='user')return `<div class="msg me"><div class="bub"><div class="txt">${esc(m.text)}</div></div></div>`;
+  if(m.role==='emerg')return `<div class="emerg"><h3>命に関わるおそれがあります。AIの答えを待たずに動いてください</h3><div class="txt">${esc(m.text)}</div></div>`;
+  const a=m.a||{};
+  return `<div class="msg"><div class="av">${chara(m.busy?'think':a.mood||'normal',m.busy?'bob':'')}</div><div class="bub"><div class="who">${esc(C().name)}</div>
+   ${m.busy?'<div class="txt muted">考えています…</div>':m.err?`<div class="txt err">${esc(m.err)}</div>`:`<div class="txt">${esc(a.answer||m.text||'')}</div>`}
+   ${a.diagram?flowHtml(a.diagram.title,a.diagram.steps):''}
+   ${(a.sources||[]).length?`<div class="srcs">${a.sources.map(srcCard).join('')}</div>`:''}
+   ${a.escalate?`<div class="esc">${esc(a.escalate)}</div>`:''}
+   ${(m.chips||a.followups||[]).length?`<div class="chips">${(m.chips||a.followups).map(c=>`<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+  </div></div>`;
+}
+function renderDept(){
+  const d=dept(VIEW.d);if(!d){location.hash='';return}
+  const msgs=ST.chats[d.id]||[];
+  const hello={role:'ai',a:{mood:'happy',answer:d.id==='all'?`なんでも聞いてね。ぜんぶの部署のナレッジから探して答えるよ。`:`「${d.name}」のことなら任せて！ 管理者が登録したマニュアル${artsOf(d.id).length}件を覚えてるよ。`},chips:d.chips};
+  $('#dept').innerHTML=`<div class="chat" id="chat"><div class="wrap" style="--dc:var(--c-${d.id})">
+    <div class="dhead"><span class="ti">${ic(d.id)}</span><div style="flex:1"><h1>${esc(d.name)}</h1><p>${esc(d.sub)}</p></div><button class="sec" data-kb="${d.id}">${ic('book')}ナレッジ ${artsOf(d.id).length}</button></div>
+    ${d.id==='judge'?`<a class="lk" href="index.html#ask" style="margin-bottom:6px">${ic('judge')}管理者に確認してもらう相談はこちら（記録が残ります）</a>`:''}
+    ${msgHtml(hello)}${msgs.map(msgHtml).join('')}
+    ${msgs.length?'<div style="text-align:center;margin:10px 0"><button class="chip" data-clear style="color:var(--sub)">会話をリセット</button></div>':''}
+   </div></div>
+   <div class="composer"><div class="wrap" style="--dc:var(--c-${d.id})"><form class="row" id="cform"><textarea id="cq" rows="1" placeholder="${esc(C().name)}に聞く" aria-label="質問"></textarea><button type="button" class="rb ${VIEW.listening==='cq'?'on':''}" data-mic="cq" aria-label="声で入力">${ic('mic')}</button><button class="rb go" aria-label="送信" ${VIEW.busy?'disabled':''}>${ic('send')}</button></form>
+    <div class="priv">利用者・職員の名前は書かずに質問してください。</div></div></div>`;
+  const ch=$('#chat');ch.scrollTop=ch.scrollHeight;
+}
+/* 緊急ワード：AIを通さず端末内で判定 */
+const EMERG_RE=/意識がな|意識なし|反応がな|反応しな|呼吸がな|呼吸が(おかし|苦し|止)|息をしていな|息がな|大量に出血|出血が止まら|けいれん|痙攣|心肺|窒息|喉に詰ま|のどに詰ま|詰まらせ|ぐったり|唇が紫/;
+const SYSTEM=()=>{const c=C(),db=careDB();const fac=(db&&db.settings&&db.settings.facility)||'小規模多機能型居宅介護事業所';
+ return `あなたは介護事業所「${fac}」（小規模多機能型居宅介護）の管理者代理AIのキャラクター「${c.name}」です。管理者の知識・判断基準・価値観を受け継ぎ、職員の質問に答えます。
+キャラクター：口調は${TONES[c.tone]||TONES.senpai}。設定：${c.memo||'なし'}
+
+答え方
+- まず〈ナレッジ〉を探し、関係する記事があればそれにそって答え、sources にその記事ID（[r1] なら r1）を入れる。関係がなければ sources は空配列。
+- ナレッジにない一般的な内容も答えてよいが、answer の中で「一般的には」と分かるように書き、事業所のやり方は管理者に確認するよう添える。
+- 法令・介護報酬・加算の要件や単位数、金額、日付は、ナレッジに書かれていない限り数字を作らない。「最新の通知や保険者に確認してね」と添える。
+- 手順・流れ・チェックの説明になるときは diagram に図を入れる（steps は3〜7個、label は15字以内、detail は40字以内、分かれ道や確認は kind=check、注意・やってはいけないこと・緊急は kind=stop、それ以外は step）。ナレッジに手順図があればそれを使う。手順でなければ title は空文字、steps は空配列。
+- 命に関わること、契約・苦情への回答・事故報告書の確定・受診の決定・職員の処分など管理者が決めることは、escalate に「〜は管理者に確認してね」のように書く。それ以外は空文字。
+- answer はプレーンテキスト（Markdownの記号は使わない）で250字以内。責めずに、すぐ行動できるように。
+- followups には、次に聞きたくなりそうな短い質問を2〜3個（各20字以内）。
+- mood は答えの雰囲気：ふつう=normal、励まし・うれしい=happy、複雑・考えどころ=think、心配・注意=worry。
+- 利用者や職員の個人名・個人情報は聞かない。書かれていても答えに繰り返さない。
+
+<ナレッジ>
+${ST.arts.map(a=>`[${a.id}] ${(dept(a.d)||{}).name}／${a.title}\n${String(a.body).slice(0,6000)}${a.flow?`\n手順図：${a.flow.map(s=>s.label+(s.kind!=='step'?`(${s.kind})`:'')).join(' → ')}`:''}`).join('\n\n')}
+</ナレッジ>`};
+const SCHEMA={type:'object',properties:{answer:{type:'string'},mood:{type:'string',enum:['normal','happy','think','worry']},
+  diagram:{type:'object',properties:{title:{type:'string'},steps:{type:'array',items:{type:'object',properties:{label:{type:'string'},detail:{type:'string'},kind:{type:'string',enum:['step','check','stop']}},required:['label','detail','kind'],additionalProperties:false}}},required:['title','steps'],additionalProperties:false},
+  sources:{type:'array',items:{type:'string'}},escalate:{type:'string'},followups:{type:'array',items:{type:'string'}}},
+  required:['answer','mood','diagram','sources','escalate','followups'],additionalProperties:false};
+/* 事業所の数字（ケア記録アプリが端末に残す集計。個人名は含まない） */
+function numbersText(){const s=summary();if(!s)return '';
+  return `<事業所の数字（${s.updated}時点・ケア記録アプリの集計）>
+登録者 ${s.registered}名／登録定員 ${s.capacity}名（登録率 ${Math.round(s.registered/s.capacity*100)}%）
+${s.days.map(d=>`${d.date}：通い${d.通い} 泊まり${d.泊まり} 訪問${d.訪問} 休み${d.休み}`).join('\n')}
+今日：要注意バイタル${s.today.alert}名、バイタル記録${s.today.vit}/${s.today.vitT}、服薬記録${s.today.med}/${s.today.medT}、訪問記録の要確認${s.today.visNG}名
+</事業所の数字>`}
+async function callClaude(body){
+  const c=aiConf();if(!c.key){const e=new Error('NOKEY');e.nokey=true;throw e}
+  const fb=c.model!=='claude-haiku-5-5';body.model=c.model;if(fb)body.fallbacks='default';
+  let res;try{res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:Object.assign({'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'},fb?{'anthropic-beta':'server-side-fallback-2026-07-01'}:{}),body:JSON.stringify(body)})}
+  catch(e){throw new Error('通信できませんでした。インターネット接続を確認してね。')}
+  const j=await res.json().catch(()=>null);
+  if(!res.ok)throw new Error(res.status===401?'APIキーが正しくないみたい。右上の設定を確認してね。':res.status===429?'たくさん使われていて上限に達したよ。少し待ってからもう一度ね。':res.status>=500?'AIのサーバーが混み合っているよ。少し待ってからもう一度ね。':`エラー（${res.status}）${j&&j.error&&j.error.message||''}`);
+  if(j.stop_reason==='refusal')throw new Error('ごめんね、この質問にはうまく答えられなかったよ。管理者か看護師に聞いてみてね。');
+  if(j.stop_reason==='max_tokens')throw new Error('答えが長くなりすぎちゃった。質問を短くしてもう一度聞いてね。');
+  const t=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();if(!t)throw new Error('答えが返ってこなかったよ。もう一度聞いてね。');
+  return t;
+}
+async function ask(q){
+  q=q.trim();if(!q||VIEW.busy)return;const d=VIEW.d;
+  const L=ST.chats[d]=ST.chats[d]||[];
+  const hist=L.filter(m=>(m.role==='user'||m.role==='ai')&&!m.err).slice(-8).map(m=>({role:m.role==='user'?'user':'assistant',content:m.role==='user'?m.text:(m.a&&m.a.answer)||''})).filter(m=>m.content);
+  L.push({role:'user',text:q});
+  if(EMERG_RE.test(q)){const db=careDB();const em=db&&db.mgr&&db.mgr.kb&&db.mgr.kb.emergency||'・すぐ119番。同時に大きな声でほかの職員を呼ぶ。\n・119番のあと：看護師 → 管理者 → ご家族 の順に連絡。';L.push({role:'emerg',text:em})}
+  if(!aiConf().key){L.push({role:'ai',err:'AIを使うには、右上の設定で Claude の APIキーを入れてね。'});save();renderDept();openSettings();return}
+  const pend={role:'ai',busy:true};L.push(pend);VIEW.busy=true;renderDept();
+  const dd=dept(d);const nums=(d==='biz'||d==='site'||d==='all')?numbersText():'';
+  try{
+    const t=await callClaude({max_tokens:16000,output_config:{effort:'medium',format:{type:'json_schema',schema:SCHEMA}},
+      system:[{type:'text',text:SYSTEM(),cache_control:{type:'ephemeral'}}],
+      messages:[...hist,{role:'user',content:`（${dd.name}のタイルからの質問）${nums?'\n'+nums:''}\n質問：${q}`}]});
+    const a=JSON.parse(t);a.sources=(a.sources||[]).filter(id=>ST.arts.some(x=>x.id===id));a.followups=(a.followups||[]).slice(0,3);
+    if(a.diagram&&!(a.diagram.steps||[]).length)a.diagram=null;
+    Object.assign(pend,{busy:false,a});
+  }catch(e){Object.assign(pend,{busy:false,err:e.message})}
+  if(L.length>40)L.splice(0,L.length-40);
+  VIEW.busy=false;save();if(VIEW.d===d)renderDept();
+}
+
+/* ========== ナレッジ ========== */
+let KBD='all';
+function renderKb(){
+  const L=artsOf(KBD);const d=dept(KBD);
+  $('#kb').innerHTML=`<div class="wrap" style="--dc:var(--c-${KBD})">
+   <div class="dhead"><span class="ti">${ic('book')}</span><div style="flex:1"><h1>ナレッジ</h1><p>${esc(C().name)}が覚えているマニュアル。ここに書いたことをもとに答えます。</p></div></div>
+   <div class="chips" style="margin:0 0 12px">${[ALL,...DEPTS].map(x=>`<button class="chip" data-kbd="${x.id}" style="--dc:var(--c-${x.id});${x.id===KBD?'background:var(--dc);color:var(--card);border-color:transparent':''}">${x.id==='all'?'すべて':esc(x.name)}</button>`).join('')}</div>
+   <button class="pri" data-new style="margin-bottom:14px">${ic('plus')} マニュアルを追加${KBD!=='all'?`（${esc(d.name)}）`:''}</button>
+   <div class="klist">${L.map(a=>`<button class="kitem" data-art="${a.id}" style="--dc:var(--c-${a.d})">${a.img?`<img src="${a.img}" alt="">`:`<span class="sic">${ic(a.flow?'flow':'doc')}</span>`}<div><b>${esc(a.title)}${a.sample?'<span class="tag">例文</span>':''}</b><span>${esc((dept(a.d)||{}).name)}・${esc(String(a.body).replace(/\s+/g,' ').slice(0,80))}</span></div></button>`).join('')||'<p class="muted">まだマニュアルがありません。</p>'}</div>
+   <p class="note">「例文」はサンプルです。事業所のやり方に書き換えると、${esc(C().name)}の答えがあなたの事業所に合ったものになります。紙のマニュアルは写真で追加し、「写真から文字起こし」を押すと${esc(C().name)}が読めるようになります。</p></div>`;
+}
+function openArt(id){
+  const a=ST.arts.find(x=>x.id===id);if(!a)return;
+  modal(a.title,`<div style="--dc:var(--c-${a.d})"><p class="muted" style="margin:0 0 8px">${esc((dept(a.d)||{}).name)}${a.sample?'・例文':''}</p>
+   ${a.img?`<img class="artimg" src="${a.img}" alt="${esc(a.title)}の画像">`:''}
+   ${a.flow?flowHtml(a.title,a.flow):''}
+   <div class="artbody" style="margin-top:12px">${esc(a.body)}</div>
+   <div class="row2" style="margin-top:16px"><button class="sec" data-edit="${a.id}">編集する</button><button class="sec" data-askart="${a.id}">この内容について${esc(C().name)}に聞く</button></div></div>`,s=>{
+    s.querySelector('[data-edit]').onclick=()=>editArt(a.id);
+    s.querySelector('[data-askart]').onclick=()=>{closeLayer();VIEW.d=a.d;location.hash='d/'+a.d;setTimeout(()=>{const q=$('#cq');if(q){q.value=`「${a.title}」について教えて`;q.focus()}},50)};
+  });
+}
+function compress(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=1200,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.72))};img.onerror=()=>rej(new Error('画像を読み込めませんでした'));img.src=URL.createObjectURL(file)})}
+function editArt(id){
+  const a=id?ST.arts.find(x=>x.id===id):{d:KBD==='all'?'site':KBD,title:'',body:'',img:''};let img=a.img||'';
+  modal(id?'マニュアルを編集':'マニュアルを追加',`
+   <div class="fld"><label for="eD">部署</label><select id="eD">${DEPTS.map(d=>`<option value="${d.id}" ${d.id===a.d?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>
+   <div class="fld"><label for="eT">タイトル</label><input id="eT" value="${esc(a.title)}" placeholder="例：夜勤の申し送り"></div>
+   <div class="fld"><label>写真・図（紙のマニュアルや手順図）</label><div id="eImgBox"></div>
+    <div class="row2"><label class="sec" for="eF" style="cursor:pointer">${ic('plus')} 写真を選ぶ</label><input type="file" id="eF" accept="image/*" hidden><button type="button" class="sec" id="eOcr">写真から文字起こし</button><button type="button" class="sec danger" id="eRm">写真を外す</button></div></div>
+   <div class="fld"><label for="eB">内容（${esc(C().name)}はここを読んで答えます）</label><textarea id="eB" placeholder="手順、ルール、注意点、管理者の考え方などを書いてください。人の名前は書かず、役割（看護師、リーダーなど）で。">${esc(a.body)}</textarea></div>
+   <button class="pri" id="eSave">保存</button>
+   ${id?'<button class="sec danger" id="eDel" style="margin-top:12px">このマニュアルを削除</button>':''}`,s=>{
+    const q=x=>s.querySelector(x);
+    const drawImg=()=>{q('#eImgBox').innerHTML=img?`<img class="artimg" src="${img}" alt="選んだ写真">`:'';q('#eOcr').hidden=!img;q('#eRm').hidden=!img};drawImg();
+    q('#eF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await compress(f);drawImg()}catch(err){toast(err.message)}e.target.value=''};
+    q('#eRm').onclick=()=>{img='';drawImg()};
+    const ocr=q('#eOcr');ocr.onclick=async()=>{ocr.disabled=true;ocr.textContent='読んでいます…';
+      try{const t=await callClaude({max_tokens:16000,output_config:{effort:'low'},messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}},{type:'text',text:'これは介護事業所のマニュアルや手順図の写真です。書かれている内容を、職員が読みやすい日本語のテキストに起こしてください。図や矢印は「1. 〜」のような手順の文章にしてください。人の個人名や電話番号が写っていれば「（名前）」「（電話番号）」に置き換えてください。前置きは書かず、起こした本文だけを出力してください。'}]}]});
+        const b=q('#eB');b.value=(b.value.trim()?b.value.trim()+'\n\n':'')+t.trim();toast('文字起こしをしました。内容を確認して保存してね')}
+      catch(e){toast(e.nokey?'右上の設定で APIキーを入れてね':e.message)}ocr.disabled=false;ocr.textContent='写真から文字起こし'};
+    q('#eSave').onclick=()=>{const k={d:q('#eD').value,title:q('#eT').value.trim(),body:q('#eB').value.trim()};
+      if(!k.title){toast('タイトルを入れてね');return}if(!k.body&&!img){toast('内容か写真を入れてね');return}
+      const old=id?{...a}:null;const t=id?a:{id:'a'+Date.now()};Object.assign(t,k,{img,sample:false});if(!id)ST.arts.push(t);
+      if(!save()){if(id)Object.assign(a,old);else ST.arts.pop();return}
+      closeLayer();toast('保存しました。'+C().name+'が覚えたよ');route()};
+    const del=q('#eDel');if(del)del.onclick=()=>{if(!del.dataset.armed){del.dataset.armed='1';del.textContent='もう一度押すと削除します';return}ST.arts=ST.arts.filter(x=>x.id!==id);save();closeLayer();toast('削除しました');route()};
+  });
+}
+
+/* ========== 設定 ========== */
+function openSettings(){
+  const c=C(),k=aiConf();
+  modal('設定',`
+   <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><div style="width:72px;height:72px">${chara('happy')}</div><p class="muted" style="margin:0">職員が気軽に話しかけられるよう、キャラクターの名前と話し方を決められます。</p></div>
+   <div class="fld"><label for="sN">キャラクターの名前</label><input id="sN" value="${esc(c.name)}"></div>
+   <div class="fld"><label for="sT">話し方</label><select id="sT">${Object.entries(TONES).map(([v,l])=>`<option value="${v}" ${v===c.tone?'selected':''}>${esc(l.split('（')[0])}</option>`).join('')}</select></div>
+   <div class="fld"><label for="sM">キャラクターの設定（性格・口ぐせなど）</label><textarea id="sM" style="min-height:90px">${esc(c.memo)}</textarea></div>
+   <div class="fld"><label for="sK">Claude APIキー（ケア記録アプリと共通）</label><input id="sK" type="password" value="${esc(k.key)}" placeholder="sk-ant-…" autocomplete="off">
+    <p class="muted">Claude Console（platform.claude.com）の「API Keys」で発行できます。利用料は Console の請求先に従量でかかります。キーはこの端末だけに保存されます。</p></div>
+   <div class="fld"><label for="sMd">使うモデル</label><select id="sMd">${[['claude-opus-5-5','Claude Opus 5.5（標準・高品質）'],['claude-sonnet-5-5','Claude Sonnet 5.5（速い・低コスト）'],['claude-haiku-5-5','Claude Haiku 5.5（最安）']].map(([v,l])=>`<option value="${v}" ${v===k.model?'selected':''}>${l}</option>`).join('')}</select></div>
+   <p class="muted">AIに送るのは、質問・会話の流れ・ナレッジの本文と、経営管理・現場管理では利用者数などの集計だけです。利用者の名前や記録の中身は送りません。</p>
+   <button class="pri" id="sSave">保存</button>
+   <button class="sec" id="sReset" style="margin-top:12px">ナレッジを例文に戻す</button>`,s=>{
+    s.querySelector('#sSave').onclick=()=>{Object.assign(ST.chara,{name:s.querySelector('#sN').value.trim()||'ひなた',tone:s.querySelector('#sT').value,memo:s.querySelector('#sM').value.trim()});save();
+      try{localStorage.setItem(AIKEY,JSON.stringify({key:s.querySelector('#sK').value.trim(),model:s.querySelector('#sMd').value}))}catch(e){}
+      closeLayer();toast('保存しました');route()};
+    const r=s.querySelector('#sReset');r.onclick=()=>{if(!r.dataset.armed){r.dataset.armed='1';r.textContent='もう一度押すと、追加したマニュアルも消えて例文に戻ります';return}ST.arts=SEED.map(a=>({...a,sample:true}));save();closeLayer();toast('例文に戻しました');route()};
+  });
+}
+
+/* ========== 音声入力 ========== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function toggleMic(id){
+  if(rec){try{rec.stop()}catch(e){}return}
+  if(!SR){toast('この端末では音声入力が使えません。キーボードのマイクボタンを使ってね');return}
+  const el=$('#'+id);const base=el.value?el.value+' ':'';rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.continuous=true;VIEW.listening=id;
+  let fin='';rec.onresult=e=>{let p='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript;else p+=x[0].transcript}const t=$('#'+id);if(t)t.value=base+fin+p};
+  rec.onerror=e=>{if(e.error==='not-allowed')toast('マイクが許可されていません')};
+  rec.onend=()=>{rec=null;VIEW.listening=null;document.querySelectorAll('[data-mic]').forEach(b=>b.classList.remove('on'))};
+  try{rec.start();document.querySelectorAll(`[data-mic="${id}"]`).forEach(b=>b.classList.add('on'))}catch(e){rec=null;toast('音声入力を開始できませんでした')}
+}
+
+/* ========== 画面遷移 ========== */
+function route(){
+  const h=location.hash.slice(1);const m=h.match(/^d\/(\w+)$/),k=h.match(/^k\/(\w+)$/);
+  const view=m&&dept(m[1])?'dept':k&&(k[1]==='all'||dept(k[1]))?'kb':'home';
+  ['home','dept','kb'].forEach(v=>$('#'+v).hidden=v!==view);$('#dept').style.display=view==='dept'?'flex':'';
+  $('#backBtn').hidden=view==='home';
+  if(view==='dept'){VIEW.d=m[1];$('#htitle').textContent=C().name+'に相談';renderDept()}
+  else if(view==='kb'){KBD=k[1];$('#htitle').textContent='ナレッジ';renderKb()}
+  else{$('#htitle').textContent='管理職AI';renderHome()}
+  closeLayer();
+}
+let cameFrom='',curHash=location.hash.slice(1);
+window.addEventListener('hashchange',()=>{cameFrom=curHash;curHash=location.hash.slice(1);route()});
+$('#backBtn').onclick=()=>{location.hash=curHash.startsWith('k/')&&cameFrom.startsWith('d/')?cameFrom:''};
+$('#setBtn').onclick=openSettings;
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a');if(!t)return;
+  if(t.dataset.go){location.hash='d/'+t.dataset.go;return}
+  if(t.dataset.kb){location.hash='k/'+t.dataset.kb;return}
+  if(t.dataset.kbd){location.hash='k/'+t.dataset.kbd;return}
+  if(t.dataset.art){openArt(t.dataset.art);return}
+  if(t.hasAttribute('data-new')){editArt('');return}
+  if(t.dataset.mic){toggleMic(t.dataset.mic);return}
+  if(t.dataset.q){ask(t.dataset.q);return}
+  if(t.hasAttribute('data-clear')){ST.chats[VIEW.d]=[];save();renderDept();return}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id==='homeAsk'){e.preventDefault();const q=$('#homeQ').value.trim();if(!q){$('#homeQ').focus();return}location.hash='d/all';setTimeout(()=>ask(q),0)}
+  if(e.target.id==='cform'){e.preventDefault();if(rec)try{rec.stop()}catch(x){}const q=$('#cq').value;if(q.trim())ask(q)}
+});
+document.addEventListener('keydown',e=>{if(e.target.id==='cq'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#cform').requestSubmit()}});
+document.addEventListener('input',e=>{if(e.target.id==='cq'){e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px'}});
+load();route();
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>

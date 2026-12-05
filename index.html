@@ -550,7 +550,14 @@ function renderGrid(){
   }
   $('#grid').innerHTML=h+'</tbody>';
 }
+/* 管理職AIアプリ（ai.html）向けの集計。個人名は含めない */
+let sumT=0;
+function exportSummary(){clearTimeout(sumT);sumT=setTimeout(()=>{try{
+  const days=[...Array(7)].map((_,i)=>addDays(TODAY,i-6)).map(d=>{const c={date:fmtDate(d),通い:0,泊まり:0,訪問:0,休み:0};DB.users.forEach(u=>c[kubun(d,u)]++);return c});
+  const keep=S.date;S.date=TODAY;const c=counts();S.date=keep;
+  localStorage.setItem('kaigo-summary-v1',JSON.stringify({updated:fmtDate(TODAY)+' '+nowHM(),registered:DB.users.length,capacity:29,days,today:{alert:c.alert,vit:c.vit,vitT:c.vitT,med:c.med,medT:c.medT,visNG:c.visNG}}))}catch(e){}},400)}
 function renderAll(){
+  exportSummary();
   $('#dateLabel').textContent=(S.date===TODAY?'今日 ':'')+fmtDate(S.date);
   $('#facility').textContent=DB.settings.facility||'';
   if(S.view==='list'){renderSummary();renderFilters();renderStampbar();renderGrid()}
@@ -1145,7 +1152,7 @@ function renderMgr(){
   $('#mgrView').innerHTML=`<div class="gut">
    <div class="ph"><button class="back" data-a="back">${ICON.back}一覧</button>
     <div style="flex:1;min-width:200px"><h1>管理者ボード</h1><div class="kana">${S.date===TODAY?'今日 ':''}${esc(fmtDate(date))}の記録を自動でチェックしました</div></div>
-    <div class="mact"><button class="sec2" data-a="copy">日報をコピー</button><button class="sec2" data-a="aiset" aria-label="AIの設定">AI設定</button></div></div>
+    <div class="mact"><a class="sec2" href="ai.html" style="text-decoration:none;color:inherit">管理職AIアプリ</a><button class="sec2" data-a="copy">日報をコピー</button><button class="sec2" data-a="aiset" aria-label="AIの設定">AI設定</button></div></div>
    <div class="msum">${stat(A.use.通い+A.use.泊まり+A.use.訪問,'利用者')}${stat(A.safety.length,'安全の確認',1)}${stat(A.gaps.length,'記録の抜け',1)}${stat(M.rate+'<small style="font-size:12px">%</small>','今月 訪問記録の充足')}${stat(A.good.length,'良い出来事')}</div>
    <section class="panel askcard"><div class="aih"><div style="flex:1;min-width:200px"><h2 style="margin:0 0 2px">管理者代理AI</h2><span class="muted">${mgrData().kb.away?esc(mgrData().kb.away):'管理者がいないとき、職員の相談に判断基準どおりに答えます'}</span></div>
     ${askUnreviewed()?`<button class="sec2" data-a="asklog">未確認の相談 <b class="badge">${askUnreviewed()}</b></button>`:''}<button class="pri aibtn" data-a="ask">相談する</button></div></section>

@@ -1,0 +1,10 @@
+{
+  "name": "管理職AI",
+  "short_name": "管理職AI",
+  "start_url": "./ai.html",
+  "display": "standalone",
+  "background_color": "#fbf7ef",
+  "theme_color": "#fbf7ef",
+  "lang": "ja",
+  "icons": [{"src": "ai-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}
