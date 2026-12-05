@@ -228,6 +228,37 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .toast button{flex:none;white-space:nowrap;border:0;background:var(--lead);color:var(--lead-ink);height:38px;border-radius:10px;padding:0 14px;font-weight:800}
 .vconf li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .vconf input[type=checkbox]{width:24px;height:24px;accent-color:var(--lead)}
+/* 管理者代理AI */
+.askcard{margin-bottom:16px;border-width:2px;border-color:var(--indigo);background:var(--indigosoft)}
+.badge{display:inline-block;min-width:22px;border-radius:999px;background:var(--warn);color:var(--bg);font-size:12px;padding:1px 7px;text-align:center}
+.atabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.atabs button{border:0;background:none;padding:10px 14px;font-weight:700;color:var(--sub);border-bottom:3px solid transparent;white-space:nowrap}
+.atabs button.on{color:var(--lead);border-bottom-color:var(--lead)}
+.ain{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 10px}
+.kbta{min-height:150px;font-size:15px;line-height:1.6}
+.away{border-radius:12px;background:var(--ambersoft);color:var(--amber);font-weight:700;padding:10px 14px;margin-bottom:12px}
+.emerg{margin-top:14px;border:2px solid var(--warn);background:var(--warnsoft)}
+.emerg h2{color:var(--warn)}
+.kbtxt{white-space:pre-wrap;font-size:15px;line-height:1.7}
+.acard{border:1px solid var(--line);border-left:6px solid var(--grey);border-radius:14px;padding:12px 14px;margin-top:14px;background:var(--bg)}
+.acard.lv-em{border-left-color:var(--warn)}.acard.lv-call{border-left-color:var(--amber)}.acard.lv-ok{border-left-color:var(--lead)}.acard.lv-mgr{border-left-color:var(--indigo)}
+.ahead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ahead .mn{border:0;background:none;padding:0;font-weight:800;color:var(--lead);text-decoration:underline;text-underline-offset:3px}
+.alv{border-radius:8px;padding:3px 10px;font-weight:800;font-size:13px;background:var(--greysoft)}
+.lv-em .alv{background:var(--warn);color:var(--bg)}.lv-call .alv{background:var(--ambersoft);color:var(--amber)}.lv-ok .alv{background:var(--leadsoft);color:var(--lead)}.lv-mgr .alv{background:var(--indigosoft);color:var(--indigo)}
+.aq{color:var(--sub);margin:8px 0 4px;font-size:14px}
+.acon2{font-size:18px;font-weight:800;margin:4px 0 6px;line-height:1.45}
+.aact{margin:0;padding-left:1.6em;font-size:16px;line-height:1.6}
+.aact li{padding:2px 0}
+.aul{margin:0;padding-left:1.2em}
+.arec{background:var(--soft);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.abasis{margin:10px 0 0}
+.agap{margin:8px 0 0;font-size:13px;font-weight:700;color:var(--amber)}
+.acon{margin-top:8px}.acon summary{cursor:pointer;font-weight:700;color:var(--lead)}.acon ul{margin:6px 0 0;padding-left:1.2em}.acon a{font-weight:700;color:var(--lead)}
+.arev{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0 4px}
+.arev textarea{flex:1 1 100%}
+.rok{color:var(--lead);font-weight:700}.rfix{color:var(--indigo);font-weight:700;flex:1}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;flex:1 1 100%}
 /* manager board */
 .mact{display:flex;gap:8px;flex-wrap:wrap}
 .msum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -289,6 +320,7 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
   </main>
   <main id="personView" class="page" hidden></main>
   <main id="mgrView" class="page" hidden></main>
+  <main id="askView" class="page" hidden></main>
 </div>
 <div id="layer"></div>
 <script>
@@ -523,6 +555,7 @@ function renderAll(){
   $('#facility').textContent=DB.settings.facility||'';
   if(S.view==='list'){renderSummary();renderFilters();renderStampbar();renderGrid()}
   else if(S.view==='mgr')renderMgr();
+  else if(S.view==='ask')renderAsk();
   else renderPerson();
 }
 
@@ -1082,31 +1115,23 @@ async function aiReport(date){
   const c=aiConf();if(!c.key){openAiSettings(true);return}
   const A=mgrAnalyze(date),P=aiPseudo(date);
   AI_RESULT[date]={busy:true};renderMgr();
-  const fb=c.model!=='claude-haiku-5-5';   // 安全判定で断られたときに別モデルで再試行（Haiku は非対応）
   try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:Object.assign({'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'},fb?{'anthropic-beta':'server-side-fallback-2026-07-01'}:{}),
-      body:JSON.stringify(Object.assign({model:c.model,max_tokens:16000,output_config:{effort:'medium'},system:AI_SYSTEM,messages:[{role:'user',content:aiInput(A,date,P)}]},fb?{fallbacks:'default'}:{}))});
-    const j=await res.json().catch(()=>null);
-    if(!res.ok){const msg=j&&j.error&&j.error.message||'';
-      throw new Error(res.status===401?'APIキーが正しくありません。設定を確認してください。':res.status===429?'利用の上限に達しました。しばらく待ってからもう一度お試しください。':res.status===529||res.status>=500?'AIのサーバーが混み合っています。少し待ってからもう一度お試しください。':`エラー（${res.status}）${msg}`)}
-    if(j.stop_reason==='refusal')throw new Error('AIがこの内容のまとめを辞退しました。チェック結果の日報テキストをお使いください。');
-    const text=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
-    if(!text)throw new Error('AIから文章が返ってきませんでした。もう一度お試しください。');
-    AI_RESULT[date]={text:P.show(text),at:nowHM(),model:j.model||c.model};
-  }catch(e){AI_RESULT[date]={err:e&&e.message&&!/Failed to fetch|NetworkError|Load failed/.test(e.message)?e.message:'通信できませんでした。インターネット接続を確認してください。'}}
+    const text=await claudeCall({system:AI_SYSTEM,user:aiInput(A,date,P)});
+    AI_RESULT[date]={text:P.show(text),at:nowHM()};
+  }catch(e){AI_RESULT[date]={err:e.message}}
   if(S.view==='mgr')renderMgr();
 }
-function openAiSettings(fromRun){
+function openAiSettings(fromRun,after){
   const c=aiConf();
   openModal('AIの設定',`
-   ${fromRun?'<p style="margin:0 0 12px;font-weight:700">AIでまとめるには、Claude の APIキーが必要です。</p>':''}
+   ${fromRun?'<p style="margin:0 0 12px;font-weight:700">AIを使うには、Claude の APIキーが必要です。</p>':''}
    <div class="sec"><label for="aiKey">Claude APIキー</label><input id="aiKey" type="password" value="${esc(c.key)}" placeholder="sk-ant-…" autocomplete="off" style="width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px">
     <p class="muted">Claude Console（platform.claude.com）の「API Keys」で発行できます。APIの利用料は Console の請求先に従量でかかります。キーはこの端末にだけ保存され、バックアップのJSONには含まれません。</p></div>
    <div class="sec"><label for="aiModel">使うモデル</label><select id="aiModel" style="width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 10px">${AI_MODELS.map(([v,l])=>`<option value="${v}" ${v===c.model?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
-   <div class="sec"><div class="lab">AIに送る内容</div><p class="muted" style="margin:0">チェック結果と、関係する利用者の要介護度・年齢・注意事項だけを送ります。利用者名・職員名は「利用者07」「職員B」のような仮名に置き換えてから送り、返ってきた文章をこの端末の中で実名に戻します。実際の利用者情報で使う前に、法人の個人情報の取り扱い方針を必ず確認してください。</p></div>
+   <div class="sec"><div class="lab">AIに送る内容</div><p class="muted" style="margin:0">日報ではチェック結果と関係する利用者の要介護度・年齢・注意事項を、代理AIへの相談では判断基準・相談内容・その利用者の当日と前日の記録を送ります（連絡先欄は送りません）。利用者名・職員名は「利用者07」「職員B」のような仮名に置き換えてから送り、返ってきた文章をこの端末の中で実名に戻します。実際の利用者情報で使う前に、法人の個人情報の取り扱い方針を必ず確認してください。</p></div>
    <div class="row2"><button class="pri" id="aiSaveBtn">保存</button></div>
    ${c.key?'<button class="sec2" id="aiDel" style="margin-top:12px">APIキーを削除</button>':''}`,root=>{
-    root.querySelector('#aiSaveBtn').onclick=()=>{aiSave({key:root.querySelector('#aiKey').value.trim(),model:root.querySelector('#aiModel').value});closeLayer();toast('AIの設定を保存しました');if(fromRun&&aiConf().key)aiReport(S.date);else if(S.view==='mgr')renderMgr()};
+    root.querySelector('#aiSaveBtn').onclick=()=>{aiSave({key:root.querySelector('#aiKey').value.trim(),model:root.querySelector('#aiModel').value});closeLayer();toast('AIの設定を保存しました');if(fromRun&&aiConf().key)(after||(()=>aiReport(S.date)))();else if(S.view==='mgr')renderMgr();else if(S.view==='ask')renderAsk()};
     const del=root.querySelector('#aiDel');if(del)del.onclick=()=>{aiSave({key:'',model:c.model});closeLayer();toast('APIキーを削除しました');if(S.view==='mgr')renderMgr()};
   });
 }
@@ -1122,6 +1147,8 @@ function renderMgr(){
     <div style="flex:1;min-width:200px"><h1>管理者ボード</h1><div class="kana">${S.date===TODAY?'今日 ':''}${esc(fmtDate(date))}の記録を自動でチェックしました</div></div>
     <div class="mact"><button class="sec2" data-a="copy">日報をコピー</button><button class="sec2" data-a="aiset" aria-label="AIの設定">AI設定</button></div></div>
    <div class="msum">${stat(A.use.通い+A.use.泊まり+A.use.訪問,'利用者')}${stat(A.safety.length,'安全の確認',1)}${stat(A.gaps.length,'記録の抜け',1)}${stat(M.rate+'<small style="font-size:12px">%</small>','今月 訪問記録の充足')}${stat(A.good.length,'良い出来事')}</div>
+   <section class="panel askcard"><div class="aih"><div style="flex:1;min-width:200px"><h2 style="margin:0 0 2px">管理者代理AI</h2><span class="muted">${mgrData().kb.away?esc(mgrData().kb.away):'管理者がいないとき、職員の相談に判断基準どおりに答えます'}</span></div>
+    ${askUnreviewed()?`<button class="sec2" data-a="asklog">未確認の相談 <b class="badge">${askUnreviewed()}</b></button>`:''}<button class="pri aibtn" data-a="ask">相談する</button></div></section>
    <section class="panel aipanel"><div class="aih"><h2>AIまとめ（管理者日報）</h2><button class="pri aibtn" data-a="ai" ${ai&&ai.busy?'disabled':''}>${ai&&ai.busy?'まとめています…':ai&&ai.text?'もう一度まとめる':'AIで日報にまとめる'}</button></div>
     ${ai&&ai.busy?'<p class="muted">チェック結果を仮名にしてAIに送っています。30秒ほどかかることがあります。</p>':ai&&ai.err?`<p class="aierr">${esc(ai.err)}</p>`:ai&&ai.text?`<div class="aiout">${esc(ai.text)}</div><div class="aif"><span class="muted">${esc(ai.at)} 作成・AIの下書きです。内容を確認してから使ってください。</span><button class="sec2" data-a="aicopy">コピー</button></div>`:'<p class="muted" style="margin:0 0 6px">下のチェック結果を、朝礼や申し送りでそのまま読める文章にまとめます。利用者名・職員名は仮名にして送ります。</p>'}
    </section>
@@ -1146,9 +1173,258 @@ $('#mgrView').addEventListener('click',e=>{
   else if(a==='copy')copyText(mgrText(mgrAnalyze(S.date),S.date));
   else if(a==='ai')aiReport(S.date);
   else if(a==='aiset')openAiSettings(false);
+  else if(a==='ask'){ASK.tab='ask';location.hash='ask'}
+  else if(a==='asklog'){ASK.tab='log';ASK.filter='todo';location.hash='ask'}
   else if(a==='aicopy'){const r=AI_RESULT[S.date];if(r&&r.text)copyText(r.text)}
   else if(a==='vcsv')saveFile(`visits_${S.date.slice(0,7)}.csv`,visitCsvForMonth(S.date),'text/csv');
 });
+
+/* ========== 管理者代理AI（不在中の相談役） ========== */
+/* 管理者が書いた「判断基準」と、過去の相談への「管理者の修正」にそって職員の相談に答える。
+   緊急の言葉はAIを通さず端末内で判定し、すぐに緊急時の手順を出す。相談はすべて記録し、管理者が戻ったら確認・修正する。 */
+const KB_DEFAULT={
+  emergency:`・意識がない、呼びかけに反応しない、呼吸がおかしい、大量に出血している、けいれんが続く、食べ物を詰まらせた → すぐ119番。同時に大きな声でほかの職員を呼ぶ。
+・119番のあと：看護師 → 管理者 → ご家族 の順に連絡。救急隊にはフェイスシート（服薬・既往歴）を渡す。
+・頭を打った転倒は、その場で普段どおりに見えても看護師に連絡し、24時間は様子を記録する。`,
+  rules:`【体調】
+・体温37.5℃以上：看護師に報告。水分を促し、1時間後に再検温。38.0℃以上や息苦しさがあれば、看護師から主治医へ相談。
+・血圧160以上：安静にして15分後に再測定。それでも高ければ看護師に報告。
+・SpO2 93%以下：姿勢を整えて再測定。90%以下、またはぼんやりしている → 看護師へすぐ連絡。
+・食事が2食続けて5割以下：看護師とご家族に共有。水分量も記録する。
+【転倒・けが】
+・転倒を見つけたら、動かす前に意識・痛み・出血を確認。頭を打った／痛みが強い → 看護師へ。
+・事故報告書は当日中に下書きする。確定は管理者。
+【服薬】
+・飲み忘れに気づいても、自己判断で次の分と一緒に飲ませない。看護師に確認する。
+・誤薬（ほかの人の薬を飲ませた）はすぐ看護師へ。様子を記録し、管理者にも当日中に連絡。
+【ご家族・外部】
+・ご家族からの要望は「確認して管理者からご連絡します」と受け、内容を記録する。
+・苦情は、お詫びとお話を聴くところまで。回答や約束はしない。
+【職員・勤務】
+・急な欠勤：まずリーダーが当日の勤務者で調整。人員基準を満たせないときは管理者へ。`,
+  forbidden:`・利用契約、利用料、サービス内容の変更
+・苦情への正式な回答、ご家族への謝罪文の確定
+・事故報告書の確定、行政・保険者への報告
+・新規利用者の受け入れ、泊まりの追加受け入れ
+・職員の処分、採用、シフトの大幅な変更
+・医療的な判断（薬の変更、受診するかどうかの決定）`,
+  policy:`・迷ったら利用者の安全を優先。次にご家族への説明、最後に記録。
+・「いつもと違う」は小さなことでも報告してよい。報告が多すぎて怒ることはない。
+・ご家族には推測ではなく事実を伝える。
+・一人で抱えず、近くの職員と一緒に判断する。`,
+  contacts:`管理者（携帯）：
+看護師（オンコール）：
+協力医療機関：
+主治医（○○クリニック）：
+法人本部：`,
+  away:'',users:{}
+};
+const KB_SECTIONS=[['emergency','緊急時の手順（AIを待たずに見る）',1],['rules','判断基準（こういうときは、こうする）',1],['forbidden','AIが決めてはいけないこと（必ず管理者へ）',1],['policy','管理者の考え方・大事にしていること',1],['contacts','連絡先（AIには送りません）',0]];
+const ASK_LEVELS={'緊急':'lv-em','すぐ連絡':'lv-call','現場で対応':'lv-ok','管理者の判断が必要':'lv-mgr'};
+const EMERG_RE=/意識がな|意識なし|反応がな|反応しな|呼吸がな|呼吸が(おかし|苦し|止)|息をしていな|息がな|大量に出血|出血が止まら|けいれん|痙攣|心肺|心臓が止|窒息|喉に詰ま|のどに詰ま|詰まらせ|ぐったり|顔色が(真っ青|紫)|唇が紫/;
+function mgrData(){if(!DB.mgr)DB.mgr={kb:JSON.parse(JSON.stringify(KB_DEFAULT)),log:[]};if(!DB.mgr.kb.users)DB.mgr.kb.users={};return DB.mgr}
+const askUnreviewed=()=>mgrData().log.filter(x=>!x.review).length;
+const ASK={tab:'ask',uid:'',q:'',busy:false,cur:null,err:'',emerg:false,filter:'todo',revId:null,kbUid:''};
+
+/* Claude API 呼び出し（日報・相談で共通） */
+async function claudeCall({system,user,schema,effort='medium'}){
+  const c=aiConf();if(!c.key){const e=new Error('NOKEY');e.nokey=true;throw e}
+  const fb=c.model!=='claude-haiku-5-5';
+  const body={model:c.model,max_tokens:16000,output_config:{effort},system,messages:[{role:'user',content:user}]};
+  if(schema)body.output_config.format={type:'json_schema',schema};
+  if(fb)body.fallbacks='default';
+  let res;
+  try{res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:Object.assign({'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'},fb?{'anthropic-beta':'server-side-fallback-2026-07-01'}:{}),body:JSON.stringify(body)})}
+  catch(e){throw new Error('通信できませんでした。インターネット接続を確認してください。')}
+  const j=await res.json().catch(()=>null);
+  if(!res.ok){const msg=j&&j.error&&j.error.message||'';
+    throw new Error(res.status===401?'APIキーが正しくありません。「AI設定」を確認してください。':res.status===429?'利用の上限に達しました。しばらく待ってからもう一度お試しください。':res.status===529||res.status>=500?'AIのサーバーが混み合っています。少し待ってからもう一度お試しください。':`エラー（${res.status}）${msg}`)}
+  if(j.stop_reason==='refusal')throw new Error('AIがこの相談への回答を辞退しました。判断基準を見て、看護師か管理者に連絡してください。');
+  if(j.stop_reason==='max_tokens')throw new Error('回答が長くなりすぎて途中で止まりました。相談を短くしてもう一度お試しください。');
+  const text=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+  if(!text)throw new Error('AIから回答が返ってきませんでした。もう一度お試しください。');
+  return schema?JSON.parse(text):text;
+}
+
+const ASK_SYSTEM=`あなたは小規模多機能型居宅介護事業所の「管理者代理AI」です。管理者が不在のあいだ、職員からの相談に、管理者が書いた〈判断基準〉と〈過去の管理者の修正〉にそって、「管理者ならこう指示する」という回答をします。
+
+守ること
+- 命に関わるおそれ（意識・呼吸の異常、大量出血、けいれん、窒息、頭を打ったあとの様子の変化など）があれば level は「緊急」。actions の最初は「すぐ119番」または〈緊急時の手順〉にある最初の行動にする。
+- 〈AIが決めてはいけないこと〉に当たる相談は level を「管理者の判断が必要」にする。conclusion で「管理者が確認するまで決めずに保留」と伝え、actions にはそれまでの安全確保と記録だけを書く。
+- 看護師・主治医・ご家族への連絡が必要なら level は「すぐ連絡」。現場の職員だけで対応してよいものは「現場で対応」。
+- 診断や医学的な断定はしない。看護師・主治医への報告や相談として書く。
+- 〈判断基準〉に書かれていないことは、推測で決めない。安全側の対応を示したうえで、kb_gap に「判断基準に○○のときの対応が書かれていない」と書く。書かれていれば kb_gap は空文字にする。
+- 〈過去の管理者の修正〉は〈判断基準〉と同じ重みで従う。
+- basis には、どの判断基準・修正に基づいたかを短く書く。
+- actions は現場ですぐできる順に、1項目40字以内、最大6項目。contacts は連絡する相手と内容（例「看護師：体温と様子を報告」）。
+- record は、介護記録の特記事項にそのまま書ける文（事実のみ、60字程度）。
+- report は管理者が戻ったときに読む報告文（2〜3文）。
+- 職員を責めない。やさしく、具体的に。
+- 利用者・職員は渡された仮名（利用者07、職員B など）のまま書く。`;
+const ASK_SCHEMA={type:'object',properties:{
+  level:{type:'string',enum:Object.keys(ASK_LEVELS)},
+  conclusion:{type:'string'},
+  actions:{type:'array',items:{type:'string'}},
+  contacts:{type:'array',items:{type:'string'}},
+  record:{type:'string'},
+  basis:{type:'string'},
+  kb_gap:{type:'string'},
+  report:{type:'string'}},
+  required:['level','conclusion','actions','contacts','record','basis','kb_gap','report'],additionalProperties:false};
+function dayBrief(u,date){
+  const R=rec(date,u.id);if(!R)return '記録なし';const L=[];
+  R.vitals.forEach(v=>L.push(`${v.t} バイタル ${vitalTxt(v)}`));
+  MEALS.forEach(([mk,l])=>{const m=R.meals[mk];if(m)L.push(`${m.t||''} ${l} 主食${m.main}割 副食${m.side}割`)});
+  const w=R.water.reduce((s,x)=>s+(+x.ml||0),0);if(w)L.push(`水分 計${w}ml`);
+  R.exc.forEach(e=>L.push(`${e.t} ${e.type}${e.form?'（'+e.form+'）':''}`));
+  if(R.bath)L.push(`${R.bath.t} 入浴 ${R.bath.type}${R.bath.note?' '+R.bath.note:''}`);
+  Object.entries(R.meds).forEach(([m,x])=>L.push(`${x.t} 服薬（${medName(m)}）済`));
+  R.visits.forEach(v=>L.push(`${vStart(v)}〜${v.end||''} 訪問 ${(v.items||[]).join('・')} ${v.note||''}`));
+  R.notes.forEach(n=>L.push(`${n.t} 特記 ${n.text}`));
+  return L.join('\n')||'記録なし';
+}
+function askInput(P){
+  const M=mgrData(),kb=M.kb,u=ASK.uid?userById(ASK.uid):null;
+  const fixes=M.log.filter(x=>x.review&&x.review.comment).slice(-15).map(x=>`・相談「${x.q}」→ AIの答え「${x.ans.conclusion}」→ 管理者の修正「${x.review.comment}」`);
+  const prof=u?`利用者${pad(u.id)}：${u.sex}・${u.age}歳・${u.care}・食形態 ${u.diet}・服薬 ${u.meds.map(medName).join('・')||'なし'}・注意事項 ${u.cautions.join('／')||'なし'}・今日の区分 ${kubun(S.date,u)}
+管理者のメモ：${kb.users[u.id]||'なし'}
+今日（${fmtDate(S.date)}）の記録：
+${dayBrief(u,S.date)}
+前日の記録：
+${dayBrief(u,addDays(S.date,-1))}`:'特定の利用者についての相談ではない';
+  return P.hide(`<緊急時の手順>
+${kb.emergency}
+</緊急時の手順>
+
+<判断基準>
+${kb.rules}
+</判断基準>
+
+<AIが決めてはいけないこと>
+${kb.forbidden}
+</AIが決めてはいけないこと>
+
+<管理者の考え方>
+${kb.policy}
+</管理者の考え方>
+
+<過去の管理者の修正>
+${fixes.join('\n')||'まだない'}
+</過去の管理者の修正>
+
+<対象の利用者>
+${prof}
+</対象の利用者>
+
+<相談した職員>${staff()}</相談した職員>
+<相談の日時>${fmtDate(S.date)} ${nowHM()}</相談の日時>
+
+<相談内容>
+${ASK.q}
+</相談内容>`);
+}
+async function askRun(){
+  ASK.q=($('#askQ')||{}).value?.trim()||ASK.q;ASK.uid=($('#askU')||{}).value??ASK.uid;
+  if(!ASK.q){toast('相談したいことを入力してください');return}
+  ASK.emerg=EMERG_RE.test(ASK.q);ASK.err='';ASK.cur=null;
+  if(!aiConf().key){renderAsk();openAiSettings(true,()=>askRun());return}
+  ASK.busy=true;renderAsk();
+  const P=aiPseudo(S.date);
+  try{
+    const a=await claudeCall({system:ASK_SYSTEM,user:askInput(P),schema:ASK_SCHEMA});
+    const back=v=>Array.isArray(v)?v.map(back):typeof v==='string'?P.show(v):v;
+    const ans={};Object.keys(a).forEach(k=>ans[k]=back(a[k]));
+    if(!ASK_LEVELS[ans.level])ans.level='管理者の判断が必要';
+    if(ASK.emerg&&ans.level!=='緊急')ans.level='緊急';
+    const entry={id:Date.now(),date:S.date,at:nowHM(),by:staff(),uid:ASK.uid?+ASK.uid:null,q:ASK.q,ans,review:null,recorded:false};
+    mgrData().log.push(entry);if(mgrData().log.length>500)mgrData().log.shift();save();
+    ASK.cur=entry.id;ASK.q='';
+  }catch(e){ASK.err=e.message}
+  ASK.busy=false;if(S.view==='ask')renderAsk();
+}
+function contactsHtml(){const t=mgrData().kb.contacts.split('\n').filter(l=>l.trim());return t.length?`<details class="acon"><summary>連絡先を見る</summary><ul>${t.map(l=>{const tel=(l.match(/0\d{1,4}-?\d{1,4}-?\d{3,4}/)||[])[0];return `<li>${esc(l)}${tel?` <a href="tel:${esc(tel.replace(/-/g,''))}">電話する</a>`:''}</li>`}).join('')}</ul></details>`:''}
+function ansCard(x,full){
+  const a=x.ans,u=x.uid?userById(x.uid):null;
+  return `<div class="acard ${ASK_LEVELS[a.level]||''}">
+   <div class="ahead"><span class="alv">${esc(a.level)}</span>${u?`<button class="mn" data-u="${u.id}">${esc(u.name)}</button>`:''}<span class="muted">${esc(fmtDate(x.date))} ${esc(x.at)}・${esc(x.by)}さんの相談</span></div>
+   <p class="aq">「${esc(x.q)}」</p>
+   <p class="acon2">${esc(a.conclusion)}</p>
+   ${a.actions.length?`<h3 class="mh3">いまやること</h3><ol class="aact">${a.actions.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
+   ${a.contacts.length?`<h3 class="mh3">連絡する人</h3><ul class="aul">${a.contacts.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
+   ${full?contactsHtml():''}
+   ${a.record?`<h3 class="mh3">記録に残すこと</h3><div class="arec">${esc(a.record)}</div>${full&&u?`<button class="sec2" data-rec="${x.id}" ${x.recorded?'disabled':''}>${x.recorded?'特記事項に記録しました':'この文を特記事項に記録する'}</button>`:''}`:''}
+   <p class="muted abasis">根拠：${esc(a.basis||'—')}</p>
+   ${a.kb_gap?`<p class="agap">判断基準にない内容でした：${esc(a.kb_gap)}</p>`:''}
+  </div>`;
+}
+function renderAsk(){
+  const M=mgrData(),kb=M.kb,n=askUnreviewed();
+  const tabs=[['ask','相談する'],['log',`不在中の相談${n?` <b class="badge">${n}</b>`:''}`],['kb','判断基準を書く']];
+  let body='';
+  if(ASK.tab==='ask'){
+    const cur=M.log.find(x=>x.id===ASK.cur);const today=M.log.filter(x=>x.date===S.date&&x.id!==ASK.cur).slice(-5).reverse();
+    body=`${kb.away?`<div class="away">${esc(kb.away)}</div>`:''}
+    <section class="panel"><h2>管理者AIに相談する</h2>
+     <p class="muted" style="margin:0 0 10px">管理者が書いた判断基準にそって、管理者の代わりに答えます。迷ったとき、報告すべきか分からないときに使ってください。</p>
+     <div class="sec"><label for="askU">どの利用者のことですか</label><select id="askU" class="ain"><option value="">利用者以外（勤務・家族・全体のこと）</option>${DB.users.map(u=>`<option value="${u.id}" ${String(u.id)===String(ASK.uid)?'selected':''}>${esc(u.name)}（${esc(kubun(S.date,u))}）</option>`).join('')}</select></div>
+     <div class="sec"><label for="askQ">相談したいこと</label><textarea id="askQ" placeholder="例：さっきトイレの前で座り込んでいました。本人は大丈夫と言っていますが、看護師に連絡したほうがいいですか？">${esc(ASK.q)}</textarea>
+      <div class="row2" style="margin-top:8px"><button class="sec2" data-a="askvoice">${ICON.mic}声で入力</button></div></div>
+     <button class="pri" data-a="askrun" ${ASK.busy?'disabled':''}>${ASK.busy?'管理者AIが考えています…':'管理者AIに相談する'}</button>
+    </section>
+    ${ASK.emerg?`<section class="panel emerg"><h2>命に関わるおそれがあります。AIの回答を待たずに動いてください</h2><div class="kbtxt">${esc(kb.emergency)}</div>${contactsHtml()}</section>`:''}
+    ${ASK.err?`<section class="panel"><p class="aierr">${esc(ASK.err)}</p><p class="muted">AIが使えないときは、下の判断基準を見て、迷ったら看護師か管理者に連絡してください。</p><details><summary>判断基準を見る</summary><div class="kbtxt">${esc(kb.rules)}</div></details>${contactsHtml()}</section>`:''}
+    ${cur?ansCard(cur,true)+'<p class="muted">これはAIの判断です。少しでも不安なら、看護師か管理者に連絡してください。この相談は記録され、管理者が戻ったら確認します。</p>':''}
+    ${today.length?`<h3 class="mh3" style="margin-top:20px">今日のほかの相談</h3>${today.map(x=>ansCard(x,false)).join('')}`:''}`;
+  }else if(ASK.tab==='log'){
+    const L=M.log.filter(x=>ASK.filter==='all'||!x.review).slice().reverse();
+    body=`<div class="filters" style="padding:0 0 10px"><button class="chip ${ASK.filter==='todo'?'on':''}" data-lf="todo">未確認（${n}）</button><button class="chip ${ASK.filter==='all'?'on':''}" data-lf="all">すべて（${M.log.length}）</button></div>
+    <p class="muted" style="margin:0 0 10px">管理者の方へ：AIの判断を確認してください。「修正する」に書いた内容は、次からAIが同じ重みで従います。</p>
+    ${L.length?L.map(x=>`${ansCard(x,false)}<div class="arev">${x.review?`<span class="${x.review.ok?'rok':'rfix'}">${x.review.ok?'確認済み：この判断でOK':'修正済み：'+esc(x.review.comment)}</span><button class="sec2" data-undo="${x.id}">確認を取り消す</button>`:
+      ASK.revId===x.id?`<textarea id="revText" placeholder="例：座り込みは転倒と同じ扱い。必ず看護師に連絡して、事故報告書の下書きも。"></textarea><label class="chk"><input type="checkbox" id="revKb" checked> 判断基準にも追記する</label><div class="row2"><button class="sec2" data-revcancel="1">やめる</button><button class="pri" style="width:auto;padding:0 22px;height:48px" data-revsave="${x.id}">修正を保存</button></div>`:
+      `<button class="sec2" data-ok="${x.id}">この判断でOK</button><button class="sec2" data-fix="${x.id}">修正する</button>`}</div>`).join(''):`<p class="muted">${ASK.filter==='todo'?'未確認の相談はありません。':'まだ相談はありません。'}</p>`}`;
+  }else{
+    const ku=ASK.kbUid;
+    body=`<p class="muted" style="margin:0 0 12px">ここに書いたことが、管理者代理AIの「頭の中」になります。具体的に書くほど、あなたに近い判断をします。人の名前は書かず「看護師」「協力医療機関」のように役割で書いてください（連絡先欄だけはAIに送りません）。</p>
+    <div class="sec"><label for="kb-away">不在中のお知らせ（相談画面の上に表示）</label><input id="kb-away" class="ain" value="${esc(kb.away)}" placeholder="例：管理者は12/8（月）まで研修で不在です。緊急時は携帯へ。"></div>
+    ${KB_SECTIONS.map(([k,l,sent])=>`<div class="sec"><label for="kb-${k}">${l}${sent?'':'　<span class="tag">AIに送らない</span>'}</label><textarea id="kb-${k}" class="kbta">${esc(kb[k])}</textarea></div>`).join('')}
+    <div class="sec"><label for="kb-uid">利用者ごとの対応メモ（その方の相談のときだけAIに渡します）</label><select id="kb-uid" class="ain"><option value="">— 利用者を選ぶ —</option>${DB.users.map(u=>`<option value="${u.id}" ${String(u.id)===String(ku)?'selected':''}>${esc(u.name)}${kb.users[u.id]?' ●':''}</option>`).join('')}</select>
+     ${ku?`<textarea id="kb-umemo" style="margin-top:8px" placeholder="例：夕方になると帰宅願望が強くなる。娘さんの話をすると落ち着く。熱が出やすいので37.2℃でも看護師に共有。">${esc(kb.users[ku]||'')}</textarea>`:''}</div>
+    <button class="pri" data-a="kbsave">判断基準を保存</button>
+    <button class="sec2" data-a="kbreset" style="margin-top:12px">例文に戻す</button>`;
+  }
+  $('#askView').innerHTML=`<div class="gut">
+   <div class="ph"><button class="back" data-a="toboard">${ICON.back}管理者ボード</button><div style="flex:1;min-width:200px"><h1>管理者代理AI</h1><div class="kana">管理者がいないときの相談役</div></div><button class="sec2" data-a="aiset">AI設定</button></div>
+   <div class="atabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${ASK.tab===k}" class="${ASK.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>
+   ${body}
+   <p class="foot">管理者代理AIは判断の手助けです。管理者の法的な役割や責任を代わるものではありません。表示中のデータはすべて架空です。</p></div>`;
+}
+function kbCollect(){const kb=mgrData().kb;const v=id=>{const e=$('#'+id);return e?e.value:null};
+  KB_SECTIONS.forEach(([k])=>{const x=v('kb-'+k);if(x!=null)kb[k]=x});const aw=v('kb-away');if(aw!=null)kb.away=aw.trim();
+  const um=v('kb-umemo');if(um!=null&&ASK.kbUid){if(um.trim())kb.users[ASK.kbUid]=um.trim();else delete kb.users[ASK.kbUid]}}
+$('#askView').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const M=mgrData();const find=id=>M.log.find(x=>x.id===+id);
+  if(t.dataset.u){location.hash='u'+t.dataset.u;return}
+  if(t.dataset.tab){if(ASK.tab==='ask'){const q=$('#askQ');if(q)ASK.q=q.value;const u=$('#askU');if(u)ASK.uid=u.value}ASK.tab=t.dataset.tab;renderAsk();return}
+  if(t.dataset.lf){ASK.filter=t.dataset.lf;renderAsk();return}
+  if(t.dataset.ok){const x=find(t.dataset.ok);x.review={ok:true,at:TODAY};save();renderAsk();toast('確認しました');return}
+  if(t.dataset.fix){ASK.revId=+t.dataset.fix;renderAsk();$('#revText')&&$('#revText').focus();return}
+  if(t.dataset.revcancel){ASK.revId=null;renderAsk();return}
+  if(t.dataset.revsave){const x=find(t.dataset.revsave);const c=$('#revText').value.trim();if(!c){toast('修正の内容を書いてください');return}
+    x.review={ok:false,comment:c,at:TODAY};if($('#revKb').checked)M.kb.rules=M.kb.rules.replace(/\s*$/,'')+`\n【管理者の修正 ${fmtDate(TODAY)}】\n・${x.q.replace(/\s+/g,' ').slice(0,40)}${x.q.length>40?'…':''} → ${c}`;
+    ASK.revId=null;save();renderAsk();toast('修正を保存しました。次の相談から反映されます');return}
+  if(t.dataset.undo){const x=find(t.dataset.undo);x.review=null;save();renderAsk();return}
+  if(t.dataset.rec){const x=find(t.dataset.rec);const R=rec(x.date,x.uid,true);R.notes.push({t:nowHM(),text:x.ans.record,by:x.by});x.recorded=true;save();renderAsk();toast('特記事項に記録しました');return}
+  const a=t.dataset.a;
+  if(a==='toboard')location.hash='mgr';
+  else if(a==='aiset')openAiSettings(false);
+  else if(a==='askrun')askRun();
+  else if(a==='askvoice')listen(text=>{const q=$('#askQ');if(q){q.value=(q.value?q.value+' ':'')+text;ASK.q=q.value}},'例：「青木さんが食事を半分しか食べず、少し熱っぽいです」');
+  else if(a==='kbsave'){kbCollect();save();toast('判断基準を保存しました');renderAsk()}
+  else if(a==='kbreset'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='もう一度押すと例文に戻します（利用者メモは残ります）';return}
+    const users=M.kb.users;M.kb=JSON.parse(JSON.stringify(KB_DEFAULT));M.kb.users=users;save();renderAsk();toast('例文に戻しました')}
+});
+$('#askView').addEventListener('change',e=>{if(e.target.id==='kb-uid'){kbCollect();ASK.kbUid=e.target.value;renderAsk()}});
+$('#askView').addEventListener('input',e=>{if(e.target.id==='askQ'){ASK.q=e.target.value;const em=EMERG_RE.test(ASK.q);if(em!==ASK.emerg&&em){ASK.emerg=true;const q=e.target,pos=q.selectionStart;renderAsk();const n=$('#askQ');n.focus();n.setSelectionRange(pos,pos)}}else if(e.target.id==='askU')ASK.uid=e.target.value});
 
 /* ========== settings ========== */
 function csvForDate(date){
@@ -1199,12 +1475,12 @@ $('#nextDay').onclick=()=>{S.date=addDays(S.date,1);renderAll()};
 $('#dateLabel').onclick=()=>{S.date=TODAY;renderAll()};
 $('#globalMic').onclick=()=>globalVoice();
 $('#settingsBtn').onclick=()=>openSettings();
-$('#mgrBtn').onclick=()=>{location.hash=location.hash==='#mgr'?'':'mgr'};
+$('#mgrBtn').onclick=()=>{location.hash=location.hash==='#mgr'||location.hash==='#ask'?'':'mgr'};
 function route(){
   const m=location.hash.match(/^#u(\d+)$/);
-  if(m&&userById(m[1])){S.view='person';S.uid=+m[1]}else if(location.hash==='#mgr'){S.view='mgr';S.uid=null}else{S.view='list';S.uid=null}
-  $('#listView').style.display=S.view==='list'?'flex':'none';$('#personView').hidden=S.view!=='person';$('#mgrView').hidden=S.view!=='mgr';
-  closeLayer();renderAll();if(S.view==='person')$('#personView').scrollTop=0;if(S.view==='mgr')$('#mgrView').scrollTop=0;
+  if(m&&userById(m[1])){S.view='person';S.uid=+m[1]}else if(location.hash==='#mgr'){S.view='mgr';S.uid=null}else if(location.hash==='#ask'){S.view='ask';S.uid=null}else{S.view='list';S.uid=null}
+  $('#listView').style.display=S.view==='list'?'flex':'none';$('#personView').hidden=S.view!=='person';$('#mgrView').hidden=S.view!=='mgr';$('#askView').hidden=S.view!=='ask';
+  closeLayer();renderAll();if(S.view==='person')$('#personView').scrollTop=0;if(S.view==='mgr')$('#mgrView').scrollTop=0;if(S.view==='ask')$('#askView').scrollTop=0;
 }
 window.addEventListener('hashchange',route);
 load();route();
