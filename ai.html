@@ -151,6 +151,7 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 <main id="dept" hidden></main>
 <main id="kb" class="pad" hidden></main>
 <div id="layer"></div>
+<script src="sync.js"></script>
 <script>
 {
 'use strict';
@@ -264,7 +265,7 @@ const TONES={senpai:'やさしい先輩（「〜だよ」「〜しようね」�
 const KEY='kanri-ai-v1',AIKEY='kaigo-ai-v1',CAREKEY='kaigo-proto-v1',SUMKEY='kaigo-summary-v1';
 let ST=null;
 function load(){try{ST=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){ST=null}
-  if(!ST||!ST.arts)ST={chara:{name:'ひなた',tone:'senpai',memo:'管理者の考え方を受け継いだ、事業所みんなの相談役。困っている人を見ると放っておけない。'},arts:SEED.map(a=>({...a,sample:true})),chats:{}}}
+  if(!ST||!ST.arts)ST={chara:{name:'ひなた',tone:'senpai',memo:'管理者の考え方を受け継いだ、事業所みんなの相談役。困っている人を見ると放っておけない。'},arts:SEED.map(a=>({...a,sample:true,updated:1})),chats:{}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ST));return true}catch(e){toast('端末の保存容量がいっぱいです。画像の多い記事を減らしてください');return false}}
 const C=()=>ST.chara;
 const aiConf=()=>{try{return Object.assign({key:'',model:'claude-opus-5-5'},JSON.parse(localStorage.getItem(AIKEY)||'{}'))}catch(e){return {key:'',model:'claude-opus-5-5'}}};
@@ -295,7 +296,7 @@ function renderHome(){
     <div class="tiles">${DEPTS.map(d=>`<button class="tile" data-go="${d.id}" style="--dc:var(--c-${d.id})"><span class="kn">${cnt(d.id)}件</span><span class="ti">${ic(d.id)}</span><b>${esc(d.name)}</b><span>${esc(d.sub)}</span></button>`).join('')}</div>
    </div>
    <div class="links"><a class="lk" href="index.html">${ic('site')}ケア記録を開く</a><a class="lk" href="index.html#ask">${ic('judge')}相談を記録に残す（管理者代理AI）</a><button class="lk" data-kb="all">${ic('book')}ナレッジを編集</button></div>
-   <p class="note">${esc(C().name)}の答えは、管理者が登録したナレッジにもとづく手助けです。命に関わるときはAIより先に119番と看護師へ。</p></div>`;
+   <p class="note" id="syncNote">${esc(KSync.statusText())}</p><p class="note">${esc(C().name)}の答えは、管理者が登録したナレッジにもとづく手助けです。命に関わるときはAIより先に119番と看護師へ。</p></div>`;
 }
 
 /* ========== 部署チャット ========== */
@@ -437,10 +438,11 @@ function editArt(id){
       catch(e){toast(e.nokey?'右上の設定で APIキーを入れてね':e.message)}ocr.disabled=false;ocr.textContent='写真から文字起こし'};
     q('#eSave').onclick=()=>{const k={d:q('#eD').value,title:q('#eT').value.trim(),body:q('#eB').value.trim()};
       if(!k.title){toast('タイトルを入れてね');return}if(!k.body&&!img){toast('内容か写真を入れてね');return}
-      const old=id?{...a}:null;const t=id?a:{id:'a'+Date.now()};Object.assign(t,k,{img,sample:false});if(!id)ST.arts.push(t);
+      const old=id?{...a}:null;const t=id?a:{id:'a'+Date.now()};Object.assign(t,k,{img,sample:false,updated:Date.now()});if(!id)ST.arts.push(t);
       if(!save()){if(id)Object.assign(a,old);else ST.arts.pop();return}
+      shareArt(t);
       closeLayer();toast('保存しました。'+C().name+'が覚えたよ');route()};
-    const del=q('#eDel');if(del)del.onclick=()=>{if(!del.dataset.armed){del.dataset.armed='1';del.textContent='もう一度押すと削除します';return}ST.arts=ST.arts.filter(x=>x.id!==id);save();closeLayer();toast('削除しました');route()};
+    const del=q('#eDel');if(del)del.onclick=()=>{if(!del.dataset.armed){del.dataset.armed='1';del.textContent='もう一度押すと削除します';return}ST.arts=ST.arts.filter(x=>x.id!==id);save();KSync.put('art',id,null,Date.now(),true);closeLayer();toast('削除しました');route()};
   });
 }
 
@@ -457,11 +459,13 @@ function openSettings(){
    <div class="fld"><label for="sMd">使うモデル</label><select id="sMd">${[['claude-opus-5-5','Claude Opus 5.5（標準・高品質）'],['claude-sonnet-5-5','Claude Sonnet 5.5（速い・低コスト）'],['claude-haiku-5-5','Claude Haiku 5.5（最安）']].map(([v,l])=>`<option value="${v}" ${v===k.model?'selected':''}>${l}</option>`).join('')}</select></div>
    <p class="muted">AIに送るのは、質問・会話の流れ・ナレッジの本文と、経営管理・現場管理では利用者数などの集計だけです。利用者の名前や記録の中身は送りません。</p>
    <button class="pri" id="sSave">保存</button>
-   <button class="sec" id="sReset" style="margin-top:12px">ナレッジを例文に戻す</button>`,s=>{
-    s.querySelector('#sSave').onclick=()=>{Object.assign(ST.chara,{name:s.querySelector('#sN').value.trim()||'ひなた',tone:s.querySelector('#sT').value,memo:s.querySelector('#sM').value.trim()});save();
+   <div class="fld" style="margin-top:18px"><label>職場での共有</label><p class="muted" style="margin:0 0 8px" id="sSync">${esc(KSync.statusText())}</p><button class="sec" id="sShare">職場で共有する</button></div>
+   <button class="sec" id="sReset" style="margin-top:4px">ナレッジを例文に戻す</button>`,s=>{
+    s.querySelector('#sShare').onclick=()=>{closeLayer();KSync.open()};
+    s.querySelector('#sSave').onclick=()=>{Object.assign(ST.chara,{name:s.querySelector('#sN').value.trim()||'ひなた',tone:s.querySelector('#sT').value,memo:s.querySelector('#sM').value.trim(),updated:Date.now()});save();KSync.put('chara','main',ST.chara,ST.chara.updated);
       try{localStorage.setItem(AIKEY,JSON.stringify({key:s.querySelector('#sK').value.trim(),model:s.querySelector('#sMd').value}))}catch(e){}
       closeLayer();toast('保存しました');route()};
-    const r=s.querySelector('#sReset');r.onclick=()=>{if(!r.dataset.armed){r.dataset.armed='1';r.textContent='もう一度押すと、追加したマニュアルも消えて例文に戻ります';return}ST.arts=SEED.map(a=>({...a,sample:true}));save();closeLayer();toast('例文に戻しました');route()};
+    const r=s.querySelector('#sReset');r.onclick=()=>{if(!r.dataset.armed){r.dataset.armed='1';r.textContent='もう一度押すと、追加したマニュアルも消えて例文に戻ります';return}const now=Date.now();ST.arts.filter(a=>!SEED.some(x=>x.id===a.id)).forEach(a=>KSync.put('art',a.id,null,now,true));ST.arts=SEED.map(a=>({...a,sample:true,updated:now}));save();ST.arts.forEach(shareArt);closeLayer();toast('例文に戻しました');route()};
   });
 }
 
@@ -509,7 +513,23 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.target.id==='cq'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#cform').requestSubmit()}});
 document.addEventListener('input',e=>{if(e.target.id==='cq'){e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px'}});
+function shareArt(a){KSync.put('art',a.id,a,a.updated)}
+/* 共有の内容が届いたら、入力中でなければ画面を描き直す */
+function rerender(){
+  if($('#layer').innerHTML)return;
+  if(!$('#dept').hidden){const q=$('#cq');if(VIEW.busy||(q&&(q.value||document.activeElement===q)))return;renderDept()}
+  else if(!$('#kb').hidden)renderKb();else renderHome();
+}
 load();route();
+KSync.register({cols:['art','chara'],
+  all:()=>[...ST.arts.map(a=>({col:'art',id:a.id,updated:a.updated||1,data:a})),{col:'chara',id:'main',updated:ST.chara.updated||1,data:ST.chara}],
+  apply:items=>{let ch=false;
+    items.forEach(it=>{
+      if(it.col==='art'){const i=ST.arts.findIndex(a=>a.id===it.id),cur=i>=0?ST.arts[i]:null;if(cur&&(cur.updated||1)>=it.updated)return;
+        if(it.deleted){if(i>=0){ST.arts.splice(i,1);ch=true}}else if(it.data){const a=Object.assign({},it.data,{id:it.id,updated:it.updated});if(i>=0)ST.arts[i]=a;else ST.arts.push(a);ch=true}}
+      else if(it.col==='chara'&&!it.deleted&&it.data&&(ST.chara.updated||1)<it.updated){ST.chara=Object.assign({},it.data,{updated:it.updated});ch=true}});
+    if(ch){save();rerender()}}});
+KSync.onStatus(()=>{const e=$('#syncNote');if(e)e.textContent=KSync.statusText()});
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>

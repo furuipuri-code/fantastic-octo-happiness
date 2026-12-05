@@ -323,6 +323,7 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
   <main id="askView" class="page" hidden></main>
 </div>
 <div id="layer"></div>
+<script src="sync.js"></script>
 <script>
 {
 'use strict';
@@ -1343,8 +1344,8 @@ async function askRun(){
     const ans={};Object.keys(a).forEach(k=>ans[k]=back(a[k]));
     if(!ASK_LEVELS[ans.level])ans.level='管理者の判断が必要';
     if(ASK.emerg&&ans.level!=='緊急')ans.level='緊急';
-    const entry={id:Date.now(),date:S.date,at:nowHM(),by:staff(),uid:ASK.uid?+ASK.uid:null,q:ASK.q,ans,review:null,recorded:false};
-    mgrData().log.push(entry);if(mgrData().log.length>500)mgrData().log.shift();save();
+    const entry={id:Date.now(),updated:Date.now(),date:S.date,at:nowHM(),by:staff(),uid:ASK.uid?+ASK.uid:null,q:ASK.q,ans,review:null,recorded:false};
+    mgrData().log.push(entry);if(mgrData().log.length>500)mgrData().log.shift();save();shareLog(entry);
     ASK.cur=entry.id;ASK.q='';
   }catch(e){ASK.err=e.message}
   ASK.busy=false;if(S.view==='ask')renderAsk();
@@ -1413,22 +1414,22 @@ $('#askView').addEventListener('click',e=>{
   if(t.dataset.u){location.hash='u'+t.dataset.u;return}
   if(t.dataset.tab){if(ASK.tab==='ask'){const q=$('#askQ');if(q)ASK.q=q.value;const u=$('#askU');if(u)ASK.uid=u.value}ASK.tab=t.dataset.tab;renderAsk();return}
   if(t.dataset.lf){ASK.filter=t.dataset.lf;renderAsk();return}
-  if(t.dataset.ok){const x=find(t.dataset.ok);x.review={ok:true,at:TODAY};save();renderAsk();toast('確認しました');return}
+  if(t.dataset.ok){const x=find(t.dataset.ok);x.review={ok:true,at:TODAY};save();shareLog(x);renderAsk();toast('確認しました');return}
   if(t.dataset.fix){ASK.revId=+t.dataset.fix;renderAsk();$('#revText')&&$('#revText').focus();return}
   if(t.dataset.revcancel){ASK.revId=null;renderAsk();return}
   if(t.dataset.revsave){const x=find(t.dataset.revsave);const c=$('#revText').value.trim();if(!c){toast('修正の内容を書いてください');return}
     x.review={ok:false,comment:c,at:TODAY};if($('#revKb').checked)M.kb.rules=M.kb.rules.replace(/\s*$/,'')+`\n【管理者の修正 ${fmtDate(TODAY)}】\n・${x.q.replace(/\s+/g,' ').slice(0,40)}${x.q.length>40?'…':''} → ${c}`;
-    ASK.revId=null;save();renderAsk();toast('修正を保存しました。次の相談から反映されます');return}
-  if(t.dataset.undo){const x=find(t.dataset.undo);x.review=null;save();renderAsk();return}
-  if(t.dataset.rec){const x=find(t.dataset.rec);const R=rec(x.date,x.uid,true);R.notes.push({t:nowHM(),text:x.ans.record,by:x.by});x.recorded=true;save();renderAsk();toast('特記事項に記録しました');return}
+    ASK.revId=null;save();shareLog(x);if($('#revKb').checked)shareKb();renderAsk();toast('修正を保存しました。次の相談から反映されます');return}
+  if(t.dataset.undo){const x=find(t.dataset.undo);x.review=null;save();shareLog(x);renderAsk();return}
+  if(t.dataset.rec){const x=find(t.dataset.rec);const R=rec(x.date,x.uid,true);R.notes.push({t:nowHM(),text:x.ans.record,by:x.by});x.recorded=true;save();shareLog(x);renderAsk();toast('特記事項に記録しました');return}
   const a=t.dataset.a;
   if(a==='toboard')location.hash='mgr';
   else if(a==='aiset')openAiSettings(false);
   else if(a==='askrun')askRun();
   else if(a==='askvoice')listen(text=>{const q=$('#askQ');if(q){q.value=(q.value?q.value+' ':'')+text;ASK.q=q.value}},'例：「青木さんが食事を半分しか食べず、少し熱っぽいです」');
-  else if(a==='kbsave'){kbCollect();save();toast('判断基準を保存しました');renderAsk()}
+  else if(a==='kbsave'){kbCollect();save();shareKb();toast('判断基準を保存しました');renderAsk()}
   else if(a==='kbreset'){if(!t.dataset.armed){t.dataset.armed='1';t.textContent='もう一度押すと例文に戻します（利用者メモは残ります）';return}
-    const users=M.kb.users;M.kb=JSON.parse(JSON.stringify(KB_DEFAULT));M.kb.users=users;save();renderAsk();toast('例文に戻しました')}
+    const users=M.kb.users;M.kb=JSON.parse(JSON.stringify(KB_DEFAULT));M.kb.users=users;save();shareKb();renderAsk();toast('例文に戻しました')}
 });
 $('#askView').addEventListener('change',e=>{if(e.target.id==='kb-uid'){kbCollect();ASK.kbUid=e.target.value;renderAsk()}});
 $('#askView').addEventListener('input',e=>{if(e.target.id==='askQ'){ASK.q=e.target.value;const em=EMERG_RE.test(ASK.q);if(em!==ASK.emerg&&em){ASK.emerg=true;const q=e.target,pos=q.selectionStart;renderAsk();const n=$('#askQ');n.focus();n.setSelectionRange(pos,pos)}}else if(e.target.id==='askU')ASK.uid=e.target.value});
@@ -1464,9 +1465,11 @@ function openSettings(){
     <button class="sec2" id="stCsv">${esc(fmtDate(S.date))}の記録をCSV</button><button class="sec2" id="stVcsv">${pdate(S.date).getMonth()+1}月の訪問記録CSV（運営指導用）</button><button class="sec2" id="stJson">全データをバックアップ（JSON）</button>
     <label class="sec2" for="stImport" style="cursor:pointer">バックアップから復元</label><input type="file" id="stImport" accept="application/json,.json" hidden></div>
     <p class="muted">試作版のため、記録はこの端末のブラウザ内だけに保存されます。定期的にバックアップしてください。</p></div>
+   <div class="sec"><div class="lab">職場での共有（判断基準・相談記録）</div><p class="muted" style="margin:0 0 8px">${esc(KSync.statusText())}</p><button class="sec2" id="stShare">職場で共有する</button></div>
    <div class="sec"><div class="lab">サンプルデータ</div><button class="sec2" id="stReset">架空データを作り直す</button> <span class="muted" id="stResetMsg"></span></div>
    <div class="sec"><div class="lab">音声入力について</div><p class="muted" style="margin:0">Chrome・Edge・Safari（iPhone/iPad）でマイクボタンが使えます。使えない場合は、入力欄を選んでキーボードのマイクボタンで話してください。</p></div>`,root=>{
     root.querySelector('#stSave').onclick=()=>{DB.settings.staff=root.querySelector('#stStaff').value.trim()||'記録者';DB.settings.facility=root.querySelector('#stFac').value.trim();save();renderAll();closeLayer();toast('設定を保存しました')};
+    root.querySelector('#stShare').onclick=()=>{closeLayer();KSync.open()};
     root.querySelector('#stVcsv').onclick=()=>saveFile(`visits_${S.date.slice(0,7)}.csv`,visitCsvForMonth(S.date),'text/csv');
     root.querySelector('#stCsv').onclick=()=>saveFile(`care_${S.date}.csv`,csvForDate(S.date),'text/csv');
     root.querySelector('#stJson').onclick=()=>saveFile(`care_backup_${TODAY}.json`,JSON.stringify(DB),'application/json');
@@ -1491,6 +1494,20 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 load();route();
+/* 職場での共有：判断基準（kb）と相談記録（log） */
+function shareLog(x){x.updated=Date.now();KSync.put('log',x.id,x,x.updated)}
+function shareKb(){const kb=mgrData().kb;kb.updated=Date.now();KSync.put('kb','main',kb,kb.updated)}
+KSync.register({cols:['kb','log'],
+  all:()=>{const M=mgrData();return [{col:'kb',id:'main',updated:M.kb.updated||1,data:M.kb},...M.log.map(x=>({col:'log',id:x.id,updated:x.updated||x.id,data:x}))]},
+  apply:items=>{const M=mgrData();let ch=false;
+    items.forEach(it=>{
+      if(it.col==='kb'&&!it.deleted&&it.data&&(M.kb.updated||1)<it.updated){M.kb=Object.assign({},it.data,{updated:it.updated});if(!M.kb.users)M.kb.users={};ch=true}
+      else if(it.col==='log'){const i=M.log.findIndex(x=>String(x.id)===it.id),cur=i>=0?M.log[i]:null;if(cur&&(cur.updated||cur.id)>=it.updated)return;
+        if(it.deleted){if(i>=0){M.log.splice(i,1);ch=true}}else if(it.data){const x=Object.assign({},it.data,{updated:it.updated});if(i>=0)M.log[i]=x;else M.log.push(x);ch=true}}});
+    if(!ch)return;M.log.sort((a,b)=>a.id-b.id);if(M.log.length>500)M.log.splice(0,M.log.length-500);save();
+    if($('#layer').innerHTML)return;
+    if(S.view==='mgr')renderMgr();
+    else if(S.view==='ask'){const q=$('#askQ');if(ASK.tab==='kb'||ASK.revId||ASK.busy||(q&&(q.value||document.activeElement===q)))return;renderAsk()}}});
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>
