@@ -131,7 +131,9 @@ function doPost(e) {
 const newKey=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-function inviteLink(page){const c=conf();return location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')+(page||'ai.html')+'#join='+b64(JSON.stringify({u:c.url,k:c.key}))}
+function inviteLink(withAi){const c=conf();const o={u:c.url,k:c.key};
+  if(withAi){const a=ls.get('kaigo-ai-v1',{});if(a.key){o.a=a.key;o.m=a.model}}
+  return location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')+'ai.html#join='+b64(JSON.stringify(o))}
 function enable(url,key){setConf({url,key,since:{},init:{}});st.state='ok';st.err='';sync()}
 
 /* ---------- 画面（ページのデザイン変数を借りる） ---------- */
@@ -200,16 +202,18 @@ function openOn(msg){
    <div class="ks-st ${st.state==='error'?'ng':'ok'}" id="ksStat">${esc(statusText())}</div>
    <button class="ks-btn ks-pri" id="ksNow">今すぐ同期</button>
    <div class="ks-box" style="margin-top:12px"><h4>職員を招待</h4><p class="ks-p">このリンクを職員に送り、各自のスマホで開いてもらうと参加できます。</p>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0 8px;font-size:14px"><input type="checkbox" id="ksAi" ${ls.get('kaigo-ai-v1',{}).key?'checked':'disabled'} style="width:20px;height:20px;margin-top:2px"><span>AIのAPIキーも一緒に渡す（職員の端末で設定しなくても、すぐひなたが使えます）${ls.get('kaigo-ai-v1',{}).key?'':'<br><span class="ks-m">※ この端末にAPIキーが入っていないため選べません</span>'}</span></label>
     <button class="ks-btn ks-pri" id="ksInv">${share?'招待リンクを送る':'招待リンクをコピー'}</button>${share?'<button class="ks-btn" id="ksInvC">リンクをコピー</button>':''}
-    <div class="ks-warn">招待リンクを知っている人は、共有の内容を読み書きできます。法人のメールや業務用チャットで送り、個人のSNSには貼らないでください。退職者が出たら「合言葉を変える」で作り直してください。</div></div>
+    <div class="ks-warn">APIキーを一緒に渡す場合、リンクを知っている人はあなたの請求先でAIを使えます。Claude Console の「Limits」で月の利用上限を決めておいてください。<br>招待リンクを知っている人は、共有の内容を読み書きできます。法人のメールや業務用チャットで送り、個人のSNSには貼らないでください。退職者が出たら「合言葉を変える」で作り直してください。</div></div>
    <div class="ks-box"><h4>そのほか</h4>
     <button class="ks-btn" id="ksRe">合言葉を変える（管理者）</button><button class="ks-btn ks-dan" id="ksOff">この端末の共有をやめる</button>
     <p class="ks-m">共有をやめても、この端末の内容は残ります。</p></div>`,s=>{
     const q=x=>s.querySelector(x);const upd=()=>{const e=q('#ksStat');if(e){e.textContent=statusText();e.className='ks-st '+(st.state==='error'?'ng':'ok')}};
     subs.push(upd);
     q('#ksNow').onclick=()=>sync();
-    q('#ksInv').onclick=async e=>{const link=inviteLink();if(share){try{await navigator.share({title:'管理職AI 職場の共有への招待',text:'このリンクを開くと、職場の管理職AIに参加できます。',url:link})}catch(x){}}else copy(link,e.target)};
-    const ic=q('#ksInvC');if(ic)ic.onclick=e=>copy(inviteLink(),e.target);
+    const withAi=()=>{const c=q('#ksAi');return !!(c&&c.checked)};
+    q('#ksInv').onclick=async e=>{const link=inviteLink(withAi());if(share){try{await navigator.share({title:'管理職AI 職場の共有への招待',text:'このリンクを開くと、職場の管理職AIに参加できます。',url:link})}catch(x){}}else copy(link,e.target)};
+    const ic=q('#ksInvC');if(ic)ic.onclick=e=>copy(inviteLink(withAi()),e.target);
     q('#ksRe').onclick=()=>open('setup');
     const off=q('#ksOff');off.onclick=()=>{if(!off.dataset.armed){off.dataset.armed='1';off.textContent='もう一度押すと共有をやめます';return}setConf({});setQueue([]);st.state='off';notify();close()};
   });
@@ -217,12 +221,12 @@ function openOn(msg){
 function askJoin(token){
   let j;try{j=JSON.parse(unb64(token))}catch(e){return}
   if(!j||!j.u||!j.k)return;
-  sheet('職場の共有に参加しますか？',`<p class="ks-p">参加すると、ナレッジ・判断基準・相談記録が職場のみんなと同じになります（新しく更新されたほうが残ります）。</p>
+  sheet('職場の共有に参加しますか？',`<p class="ks-p">参加すると、ナレッジ・判断基準・相談記録が職場のみんなと同じになります（新しく更新されたほうが残ります）。${j.a?'AIの設定も一緒に入ります。':''}</p>
    <div class="ks-st" id="ksJ">接続を確認しています…</div><button class="ks-btn ks-pri" id="ksYes" disabled>参加する</button><button class="ks-btn" data-ksx>やめる</button>`,async s=>{
     const q=x=>s.querySelector(x);
     try{await api({op:'ping'},{url:j.u,key:j.k});q('#ksJ').textContent='職場の共有につながりました。';q('#ksJ').className='ks-st ok';q('#ksYes').disabled=false}
     catch(e){q('#ksJ').textContent=e.message;q('#ksJ').className='ks-st ng'}
-    q('#ksYes').onclick=()=>{enable(j.u,j.k);openOn('参加しました。これからは職場の内容と自動で同期します。')};
+    q('#ksYes').onclick=()=>{if(j.a)ls.set('kaigo-ai-v1',{key:j.a,model:j.m||'claude-opus-5-5'});enable(j.u,j.k);openOn('参加しました。これからは職場の内容と自動で同期します。')};
   });
 }
 function register(adapter){
