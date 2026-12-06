@@ -130,6 +130,25 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .artimg{width:100%;border-radius:14px;border:1px solid var(--line);margin:4px 0 10px}
 .artbody{white-space:pre-wrap;line-height:1.75}
+/* 試験運用 */
+.beta{display:inline-block;margin-left:8px;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--sunsoft);color:var(--amber);vertical-align:3px}
+.news{border:2px solid var(--sun);background:var(--sunsoft);border-radius:18px;padding:12px 14px;margin-bottom:16px}
+.news h3{margin:0 0 4px;font-size:16px}.news ul{margin:0 0 8px;padding-left:1.2em;font-size:14px}
+.rate{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.rate button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;color:var(--sub)}
+.rate .done{font-size:13px;color:var(--sub);font-weight:700}
+.fbstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fbstat div{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 10px}
+.fbstat b{display:block;font-size:22px;line-height:1.2}.fbstat span{font-size:12px;color:var(--sub)}
+.fbc{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px}
+.fbh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fbk,.fbs{font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;background:var(--soft)}
+.fbk.k-happy,.fbk.k-answer_good{background:var(--leadsoft);color:var(--lead)}.fbk.k-trouble,.fbk.k-wrong,.fbk.k-answer_bad{background:var(--warnsoft);color:var(--warn)}.fbk.k-request{background:var(--sunsoft);color:var(--amber)}
+.fbs.s-done{background:var(--leadsoft);color:var(--lead)}.fbs.s-doing{background:var(--sunsoft);color:var(--amber)}
+.fba{margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fbr{margin-top:8px;border-radius:10px;background:var(--soft);padding:8px 10px;font-size:14px;white-space:pre-wrap}.fbr b{display:block;font-size:12px;color:var(--sub)}
+.fbsel{height:46px;border:1px solid var(--line);border-radius:12px;padding:0 10px}
+.gl{margin:0;padding-left:1.4em;font-size:15px}
 /* modal & toast */
 .scrim{position:fixed;inset:0;background:rgba(20,14,4,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .sheet{background:var(--bg);width:100%;max-width:760px;max-height:92%;border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:var(--shadow)}
@@ -144,12 +163,13 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 <body>
 <header class="top"><div class="wrap">
   <button class="hb" id="backBtn" aria-label="もどる" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-  <div class="htitle" id="htitle">管理職AI</div>
+  <div class="htitle"><span id="htitle">管理職AI</span><span class="beta">試験運用中 v0.3</span></div>
   <button class="hb" id="setBtn" aria-label="設定"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
 <main id="home" class="pad"></main>
 <main id="dept" hidden></main>
 <main id="kb" class="pad" hidden></main>
+<main id="fb" class="pad" hidden></main>
 <div id="layer"></div>
 <script src="sync.js"></script>
 <script>
@@ -289,14 +309,16 @@ function renderHome(){
   const cnt=d=>ST.arts.filter(a=>a.d===d).length;
   $('#home').innerHTML=`<div class="wrap">
    <div class="hero">${chara('happy')}<div class="bubble"><b>${esc(C().name)}（管理者代理AI）</b>${greet()}！ 管理者から教わったこと、ぜんぶ覚えてるよ。困ったらなんでも聞いてね。</div></div>
+   ${(()=>{let seen='';try{seen=localStorage.getItem('kanri-ai-seen')||''}catch(e){}if(seen===VER)return '';const c=CHANGES[0];return `<div class="news"><h3>新しくなったこと（v${c.v}・${c.d}）</h3><ul>${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="sec" data-seen>わかった</button></div>`})()}
    <form class="ask" id="homeAsk"><input id="homeQ" placeholder="${esc(C().name)}に聞いてみる" autocomplete="off" aria-label="質問"><button type="button" class="rb" data-mic="homeQ" aria-label="声で入力">${ic('mic')}</button><button class="rb go" aria-label="送信">${ic('send')}</button></form>
    <div class="board">
     <button class="core" data-go="all">${chara('normal')}<h2>${esc(C().name)}（管理者代理AI）</h2><span>管理者の知識・判断基準・価値観</span></button>
     <div class="arrow" aria-hidden="true">↓</div>
     <div class="tiles">${DEPTS.map(d=>`<button class="tile" data-go="${d.id}" style="--dc:var(--c-${d.id})"><span class="kn">${cnt(d.id)}件</span><span class="ti">${ic(d.id)}</span><b>${esc(d.name)}</b><span>${esc(d.sub)}</span></button>`).join('')}</div>
    </div>
-   <div class="links"><a class="lk" href="index.html">${ic('site')}ケア記録を開く</a><a class="lk" href="index.html#ask">${ic('judge')}相談を記録に残す（管理者代理AI）</a><button class="lk" data-kb="all">${ic('book')}ナレッジを編集</button></div>
-   <p class="note" id="syncNote">${esc(KSync.statusText())}</p><p class="note">${esc(C().name)}の答えは、管理者が登録したナレッジにもとづく手助けです。命に関わるときはAIより先に119番と看護師へ。</p></div>`;
+   <div class="links"><button class="lk" data-fbnew style="border-color:var(--lead);color:var(--lead)">${ic('judge')}ご意見・ご要望を送る</button><a class="lk" href="#fb">みんなの声${fbOpen()?`（未対応${fbOpen()}）`:''}</a>${standalone()?'':`<button class="lk" data-install>${ic('it')}デスクトップに置く</button>`}</div>
+   <div class="links" style="margin-top:8px"><a class="lk" href="index.html">${ic('site')}ケア記録を開く</a><a class="lk" href="index.html#ask">${ic('judge')}相談を記録に残す（管理者代理AI）</a><button class="lk" data-kb="all">${ic('book')}ナレッジを編集</button></div>
+   <p class="note" id="syncNote">${esc(KSync.statusText())}</p><p class="note">いまは試験運用中（v${VER}）です。使ってみて「よかった」「困った」をどんどん送ってください。<button class="chip" data-changes style="padding:2px 10px;margin-left:4px">更新の履歴</button></p><p class="note">${esc(C().name)}の答えは、管理者が登録したナレッジにもとづく手助けです。命に関わるときはAIより先に119番と看護師へ。</p></div>`;
 }
 
 /* ========== 部署チャット ========== */
@@ -305,7 +327,7 @@ function srcCard(id){const a=ST.arts.find(x=>x.id===id);if(!a)return '';const d=
   return `<button class="src" data-art="${a.id}" style="--dc:var(--c-${a.d})">${a.img?`<img src="${a.img}" alt="">`:`<span class="sic">${ic(a.flow?'flow':'doc')}</span>`}<div><b>${esc(a.title)}</b><span>${esc(d?d.name:'')}のマニュアル・タップで開く</span></div></button>`}
 function flowHtml(title,steps){if(!steps||!steps.length)return '';
   return `<div class="flow"><div class="ft">${ic('flow')}${esc(title||'手順')}</div>${steps.map((s,i)=>`<div class="fs k-${esc(s.kind||'step')}"><b><i>${s.kind==='stop'?'!':i+1}</i></b><div><div class="fl">${esc(s.label)}</div>${s.detail?`<div class="fd">${esc(s.detail)}</div>`:''}</div></div>${i<steps.length-1?'<div class="fa" aria-hidden="true">↓</div>':''}`).join('')}</div>`}
-function msgHtml(m){
+function msgHtml(m,i){
   if(m.role==='user')return `<div class="msg me"><div class="bub"><div class="txt">${esc(m.text)}</div></div></div>`;
   if(m.role==='emerg')return `<div class="emerg"><h3>命に関わるおそれがあります。AIの答えを待たずに動いてください</h3><div class="txt">${esc(m.text)}</div></div>`;
   const a=m.a||{};
@@ -314,6 +336,7 @@ function msgHtml(m){
    ${a.diagram?flowHtml(a.diagram.title,a.diagram.steps):''}
    ${(a.sources||[]).length?`<div class="srcs">${a.sources.map(srcCard).join('')}</div>`:''}
    ${a.escalate?`<div class="esc">${esc(a.escalate)}</div>`:''}
+   ${i>=0&&!m.busy&&!m.err&&m.a?(m.rated?`<div class="rate"><span class="done">${m.rated==='good'?'「役に立った」を送りました':'「ちがう」を送りました。ありがとう'}</span></div>`:`<div class="rate"><button data-rate="good" data-mi="${i}">役に立った</button><button data-rate="bad" data-mi="${i}">ちがう・足りない</button></div>`):''}
    ${(m.chips||a.followups||[]).length?`<div class="chips">${(m.chips||a.followups).map(c=>`<button class="chip" data-q="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
   </div></div>`;
 }
@@ -324,7 +347,7 @@ function renderDept(){
   $('#dept').innerHTML=`<div class="chat" id="chat"><div class="wrap" style="--dc:var(--c-${d.id})">
     <div class="dhead"><span class="ti">${ic(d.id)}</span><div style="flex:1"><h1>${esc(d.name)}</h1><p>${esc(d.sub)}</p></div><button class="sec" data-kb="${d.id}">${ic('book')}ナレッジ ${artsOf(d.id).length}</button></div>
     ${d.id==='judge'?`<a class="lk" href="index.html#ask" style="margin-bottom:6px">${ic('judge')}管理者に確認してもらう相談はこちら（記録が残ります）</a>`:''}
-    ${msgHtml(hello)}${msgs.map(msgHtml).join('')}
+    ${msgHtml(hello,-1)}${msgs.map((m,i)=>msgHtml(m,i)).join('')}
     ${msgs.length?'<div style="text-align:center;margin:10px 0"><button class="chip" data-clear style="color:var(--sub)">会話をリセット</button></div>':''}
    </div></div>
    <div class="composer"><div class="wrap" style="--dc:var(--c-${d.id})"><form class="row" id="cform"><textarea id="cq" rows="1" placeholder="${esc(C().name)}に聞く" aria-label="質問"></textarea><button type="button" class="rb ${VIEW.listening==='cq'?'on':''}" data-mic="cq" aria-label="声で入力">${ic('mic')}</button><button class="rb go" aria-label="送信" ${VIEW.busy?'disabled':''}>${ic('send')}</button></form>
@@ -481,16 +504,105 @@ function toggleMic(id){
   try{rec.start();document.querySelectorAll(`[data-mic="${id}"]`).forEach(b=>b.classList.add('on'))}catch(e){rec=null;toast('音声入力を開始できませんでした')}
 }
 
+/* ========== 試験運用：みんなの声・更新のお知らせ・デスクトップに置く ========== */
+const VER='0.3';
+const CHANGES=[
+ {v:'0.3',d:'12/6',items:['「ご意見・ご要望」を送れるようになりました','ひなたの答えに「役に立った／ちがう」を付けられるようになりました','「みんなの声」で、届いた意見と対応状況が見られます','パソコンのデスクトップやスマホのホーム画面に置けるようになりました']},
+ {v:'0.2',d:'12/5',items:['職場のみんなでナレッジ・判断基準・相談記録を共有できるようになりました']},
+ {v:'0.1',d:'12/5',items:['ひなたと6つの部署のタイル、マニュアルと手順図つきの答えができました']}];
+const FB_KINDS={happy:'うれしかった',trouble:'困った・使いにくい',request:'こんな機能がほしい',wrong:'ひなたの答えが違った',answer_good:'答えが役に立った',answer_bad:'答えが違った・足りない'};
+const FB_STATUS={new:'未対応',doing:'検討中',done:'反映済み',skip:'見送り'};
+const ME_KEY='kanri-ai-me';
+const myName=()=>{try{return localStorage.getItem(ME_KEY)||''}catch(e){return ''}};
+const setMyName=n=>{try{localStorage.setItem(ME_KEY,n)}catch(e){}};
+const nowTxt=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function fbList(){return ST.fb||(ST.fb=[])}
+function addFb(o){const f=Object.assign({id:'f'+Date.now()+Math.floor(Math.random()*1000),at:nowTxt(),by:myName(),status:'new',reply:'',updated:Date.now()},o);fbList().push(f);save();KSync.put('fb',f.id,f,f.updated);return f}
+function updFb(f,patch){Object.assign(f,patch,{updated:Date.now()});save();KSync.put('fb',f.id,f,f.updated)}
+const fbOpen=()=>fbList().filter(f=>f.kind!=='answer_good'&&(f.status==='new'||f.status==='doing')).length;
+
+/* ご意見を送る */
+function openFbForm(preset={}){
+  const kinds=['happy','trouble','request','wrong'];let kind=preset.kind||'trouble';
+  modal('ご意見・ご要望を送る',`
+   <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><div style="width:56px;height:56px;flex:none">${chara('happy')}</div><p class="muted" style="margin:0">いまは試験運用中です。よかったことも、困ったことも、どんな小さなことでも教えてください。みんなの声でよくしていきます。</p></div>
+   <div class="fld"><label>どんなこと？</label><div class="chips" id="fbK">${kinds.map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===kind}">${FB_KINDS[k]}</button>`).join('')}</div></div>
+   <div class="fld"><label for="fbT">内容</label><textarea id="fbT" style="min-height:120px" placeholder="例：事故のときの流れがすぐ出てきて助かった／文字が小さくて読みにくい／夜勤の手順も入れてほしい">${esc(preset.text||'')}</textarea></div>
+   <div class="fld"><label for="fbN">お名前（任意）</label><input id="fbN" value="${esc(myName())}" placeholder="空欄でも送れます"></div>
+   ${KSync.isOn()?'':'<p class="muted">※ 職場の共有がまだオンではないので、この端末にだけ保存されます。</p>'}
+   <button class="pri" id="fbSend">送る</button>`,s=>{
+    const q=x=>s.querySelector(x);
+    const mark=()=>s.querySelectorAll('#fbK .chip').forEach(b=>{const on=b.dataset.k===kind;b.setAttribute('aria-pressed',on);b.style.background=on?'var(--lead)':'';b.style.color=on?'var(--lead-ink)':'';b.style.borderColor=on?'transparent':''});mark();
+    q('#fbK').onclick=e=>{const b=e.target.closest('[data-k]');if(b){kind=b.dataset.k;mark()}};
+    q('#fbSend').onclick=()=>{const text=q('#fbT').value.trim();if(!text){toast('内容を書いてね');return}setMyName(q('#fbN').value.trim());
+      addFb({kind,text,dept:preset.dept||''});closeLayer();toast('送りました！ ありがとう');if(location.hash==='#fb')renderFb();else rerender()};
+  });
+}
+/* ひなたの答えへの評価 */
+function rateAnswer(i,good){
+  const L=ST.chats[VIEW.d]||[];const m=L[i];if(!m||!m.a)return;
+  let q='';for(let j=i-1;j>=0;j--)if(L[j].role==='user'){q=L[j].text;break}
+  const base={dept:VIEW.d,q,a:m.a.answer||''};
+  if(good){m.rated='good';addFb(Object.assign(base,{kind:'answer_good',text:'',status:'done'}));save();renderDept();toast('よかった！ 教えてくれてありがとう');return}
+  modal('どこが違った？',`<p class="muted" style="margin:0 0 8px">質問：${esc(q)}</p>
+   <div class="fld"><label for="rbT">違ったところ・本当はどうするか（分かる範囲で）</label><textarea id="rbT" placeholder="例：うちでは先にリーダーに連絡する決まり／夜間の場合が抜けている"></textarea></div>
+   <div class="fld"><label for="rbN">お名前（任意）</label><input id="rbN" value="${esc(myName())}"></div>
+   <button class="pri" id="rbSend">送る</button>`,s=>{
+    s.querySelector('#rbSend').onclick=()=>{setMyName(s.querySelector('#rbN').value.trim());m.rated='bad';
+      addFb(Object.assign(base,{kind:'answer_bad',text:s.querySelector('#rbT').value.trim()}));closeLayer();renderDept();toast('ありがとう。管理者に届けて、次から直すね')};
+  });
+}
+/* みんなの声 */
+let FBF='open';
+function renderFb(){
+  const all=fbList();const good=all.filter(f=>f.kind==='answer_good').length,bad=all.filter(f=>f.kind==='answer_bad'||f.kind==='wrong').length,req=all.filter(f=>f.kind==='request'||f.kind==='trouble').length;
+  const L=all.filter(f=>f.kind!=='answer_good'&&(FBF==='all'||f.status==='new'||f.status==='doing')).slice().reverse();
+  $('#fb').innerHTML=`<div class="wrap">
+   <div class="dhead" style="--dc:var(--c-org)"><span class="ti">${ic('judge')}</span><div style="flex:1"><h1>みんなの声</h1><p>試験運用中。届いた声で毎週よくしていきます。</p></div></div>
+   <div class="fbstat"><div><b>${good}</b><span>答えが役に立った</span></div><div><b>${bad}</b><span>答えが違った</span></div><div><b>${req}</b><span>困った・要望</span></div></div>
+   <div class="row2" style="margin:12px 0"><button class="pri" style="width:auto;padding:0 20px;flex:1" data-fbnew>ご意見を送る</button><button class="sec" data-fbcopy>改善メモをコピー</button></div>
+   <div class="chips" style="margin:0 0 10px"><button class="chip" data-fbf="open" aria-pressed="${FBF==='open'}" ${FBF==='open'?'style="background:var(--lead);color:var(--lead-ink);border-color:transparent"':''}>未対応・検討中（${fbOpen()}）</button><button class="chip" data-fbf="all" aria-pressed="${FBF==='all'}" ${FBF==='all'?'style="background:var(--lead);color:var(--lead-ink);border-color:transparent"':''}>すべて</button></div>
+   <div class="klist">${L.map(f=>`<div class="fbc">
+     <div class="fbh"><span class="fbk k-${f.kind}">${esc(FB_KINDS[f.kind]||f.kind)}</span><span class="fbs s-${f.status}">${esc(FB_STATUS[f.status]||f.status)}</span><span class="muted">${esc(f.at)}${f.by?'・'+esc(f.by):''}${f.dept&&dept(f.dept)?'・'+esc(dept(f.dept).name):''}</span></div>
+     ${f.q?`<p class="muted" style="margin:6px 0 0">質問：${esc(f.q)}</p>`:''}${f.a?`<p class="muted fba">${esc(C().name)}の答え：${esc(f.a)}</p>`:''}
+     ${f.text?`<p style="margin:6px 0 0;white-space:pre-wrap">${esc(f.text)}</p>`:''}
+     ${f.reply?`<div class="fbr"><b>管理者より</b>${esc(f.reply)}</div>`:''}
+     <div class="row2" style="margin-top:8px"><select data-fbst="${f.id}" aria-label="対応状況" class="fbsel">${Object.entries(FB_STATUS).map(([k,l])=>`<option value="${k}" ${k===f.status?'selected':''}>${l}</option>`).join('')}</select><button class="sec" data-fbre="${f.id}">返信する</button>${f.kind==='answer_bad'||f.kind==='wrong'?`<button class="sec" data-fbkb="${f.id}">ナレッジに追加</button>`:''}</div>
+   </div>`).join('')||`<p class="muted">${FBF==='open'?'未対応の声はありません。':'まだ声は届いていません。最初のひとことを送ってみてね。'}</p>`}</div>
+   <p class="note">対応状況の変更・返信・ナレッジへの追加は、管理者やリーダーが行ってください。「改善メモをコピー」で、未対応の声をまとめてコピーできます（アプリの改修を依頼するときにそのまま渡せます）。</p></div>`;
+}
+function fbMemo(){const L=fbList().filter(f=>f.kind!=='answer_good'&&f.status!=='done'&&f.status!=='skip');
+  const good=fbList().filter(f=>f.kind==='answer_good').length;
+  return `【管理職AI 改善メモ】${nowTxt()}（v${VER}）\n答えが役に立った：${good}件／未対応・検討中の声：${L.length}件\n\n`+L.map((f,i)=>`${i+1}. [${FB_KINDS[f.kind]}][${FB_STATUS[f.status]}]${f.dept&&dept(f.dept)?'['+dept(f.dept).name+']':''}\n${f.q?'  質問：'+f.q+'\n':''}${f.a?'  答え：'+f.a.slice(0,120)+'\n':''}${f.text?'  声：'+f.text+'\n':''}${f.reply?'  管理者メモ：'+f.reply+'\n':''}`).join('\n')}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('コピーしました')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('コピーしました')}catch(x){toast('コピーできませんでした')}ta.remove()}}
+
+/* デスクトップ・ホーム画面に置く */
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(!$('#home').hidden)renderHome()});
+const standalone=()=>window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function openInstall(){
+  if(installEvt){installEvt.prompt();try{const r=await installEvt.userChoice;if(r.outcome==='accepted')toast('デスクトップに置きました')}catch(e){}installEvt=null;return}
+  modal('デスクトップ・ホーム画面に置く',`
+   <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><div style="width:56px;height:56px;flex:none">${chara('happy')}</div><p class="muted" style="margin:0">置いておくと、アイコンをタップするだけでいつでも${esc(C().name)}に聞けるよ。</p></div>
+   <div class="fld"><label>パソコン（Chrome）</label><ol class="gl"><li>右上の「︙」を押す</li><li>「キャスト、保存、共有」→「ページをアプリとしてインストール」（または「ショートカットを作成」で「ウィンドウとして開く」にチェック）</li><li>デスクトップとタスクバーに「管理職AI」が置かれます</li></ol></div>
+   <div class="fld"><label>パソコン（Edge）</label><ol class="gl"><li>右上の「…」を押す</li><li>「アプリ」→「このサイトをアプリとしてインストール」</li></ol></div>
+   <div class="fld"><label>iPhone・iPad（Safari）</label><ol class="gl"><li>下の共有ボタン（四角から矢印）を押す</li><li>「ホーム画面に追加」</li></ol></div>
+   <div class="fld"><label>Android（Chrome）</label><ol class="gl"><li>右上の「︙」→「ホーム画面に追加」または「アプリをインストール」</li></ol></div>
+   <p class="muted">アプリは開くたびに自動で最新版になります。新しくなったときはホーム画面にお知らせが出ます。</p>`);
+}
+
 /* ========== 画面遷移 ========== */
 function route(){
   const h=location.hash.slice(1);const m=h.match(/^d\/(\w+)$/),k=h.match(/^k\/(\w+)$/);
-  const view=m&&dept(m[1])?'dept':k&&(k[1]==='all'||dept(k[1]))?'kb':'home';
-  ['home','dept','kb'].forEach(v=>$('#'+v).hidden=v!==view);$('#dept').style.display=view==='dept'?'flex':'';
+  const view=m&&dept(m[1])?'dept':k&&(k[1]==='all'||dept(k[1]))?'kb':h==='fb'?'fb':'home';
+  ['home','dept','kb','fb'].forEach(v=>$('#'+v).hidden=v!==view);$('#dept').style.display=view==='dept'?'flex':'';
   $('#backBtn').hidden=view==='home';
   if(view==='dept'){VIEW.d=m[1];$('#htitle').textContent=C().name+'に相談';renderDept()}
   else if(view==='kb'){KBD=k[1];$('#htitle').textContent='ナレッジ';renderKb()}
+  else if(view==='fb'){$('#htitle').textContent='みんなの声';renderFb()}
   else{$('#htitle').textContent='管理職AI';renderHome()}
   closeLayer();
+  KSync.sync();
 }
 let cameFrom='',curHash=location.hash.slice(1);
 window.addEventListener('hashchange',()=>{cameFrom=curHash;curHash=location.hash.slice(1);route()});
@@ -505,6 +617,15 @@ document.addEventListener('click',e=>{
   if(t.hasAttribute('data-new')){editArt('');return}
   if(t.dataset.mic){toggleMic(t.dataset.mic);return}
   if(t.dataset.q){ask(t.dataset.q);return}
+  if(t.dataset.rate){rateAnswer(+t.dataset.mi,t.dataset.rate==='good');return}
+  if(t.hasAttribute('data-fbnew')){openFbForm();return}
+  if(t.hasAttribute('data-fbcopy')){copyText(fbMemo());return}
+  if(t.dataset.fbf){FBF=t.dataset.fbf;renderFb();return}
+  if(t.dataset.fbre){const f=fbList().find(x=>x.id===t.dataset.fbre);if(!f)return;modal('返信する',`<p class="muted" style="margin:0 0 8px">${esc(f.text||f.q||'')}</p><div class="fld"><label for="reT">管理者からの返信（みんなに見えます）</label><textarea id="reT">${esc(f.reply)}</textarea></div><button class="pri" id="reS">保存</button>`,s=>{s.querySelector('#reS').onclick=()=>{updFb(f,{reply:s.querySelector('#reT').value.trim(),status:f.status==='new'?'doing':f.status});closeLayer();renderFb();toast('返信しました')}});return}
+  if(t.dataset.fbkb){const f=fbList().find(x=>x.id===t.dataset.fbkb);if(!f)return;KBD=f.dept&&dept(f.dept)&&f.dept!=='all'?f.dept:'site';editArt('');setTimeout(()=>{const T=$('#eT'),B=$('#eB');if(T)T.value=(f.q||'').slice(0,40);if(B)B.value=f.text||''},0);updFb(f,{status:'doing'});return}
+  if(t.hasAttribute('data-install')){openInstall();return}
+  if(t.hasAttribute('data-seen')){try{localStorage.setItem('kanri-ai-seen',VER)}catch(e){}renderHome();return}
+  if(t.hasAttribute('data-changes')){modal('更新の履歴',CHANGES.map(c=>`<div class="fld"><label>v${c.v}（${c.d}）</label><ul style="margin:0;padding-left:1.2em">${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join(''));return}
   if(t.hasAttribute('data-clear')){ST.chats[VIEW.d]=[];save();renderDept();return}
 });
 document.addEventListener('submit',e=>{
@@ -512,21 +633,23 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='cform'){e.preventDefault();if(rec)try{rec.stop()}catch(x){}const q=$('#cq').value;if(q.trim())ask(q)}
 });
 document.addEventListener('keydown',e=>{if(e.target.id==='cq'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#cform').requestSubmit()}});
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.fbst;if(id){const f=fbList().find(x=>x.id===id);if(f){updFb(f,{status:e.target.value});toast('対応状況を「'+FB_STATUS[e.target.value]+'」にしました');renderFb()}}});
 document.addEventListener('input',e=>{if(e.target.id==='cq'){e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px'}});
 function shareArt(a){KSync.put('art',a.id,a,a.updated)}
 /* 共有の内容が届いたら、入力中でなければ画面を描き直す */
 function rerender(){
   if($('#layer').innerHTML)return;
   if(!$('#dept').hidden){const q=$('#cq');if(VIEW.busy||(q&&(q.value||document.activeElement===q)))return;renderDept()}
-  else if(!$('#kb').hidden)renderKb();else renderHome();
+  else if(!$('#kb').hidden)renderKb();else if(!$('#fb').hidden)renderFb();else renderHome();
 }
 load();route();
-KSync.register({cols:['art','chara'],
-  all:()=>[...ST.arts.map(a=>({col:'art',id:a.id,updated:a.updated||1,data:a})),{col:'chara',id:'main',updated:ST.chara.updated||1,data:ST.chara}],
+KSync.register({cols:['art','chara','fb'],
+  all:()=>[...ST.arts.map(a=>({col:'art',id:a.id,updated:a.updated||1,data:a})),{col:'chara',id:'main',updated:ST.chara.updated||1,data:ST.chara},...fbList().map(f=>({col:'fb',id:f.id,updated:f.updated||1,data:f}))],
   apply:items=>{let ch=false;
     items.forEach(it=>{
       if(it.col==='art'){const i=ST.arts.findIndex(a=>a.id===it.id),cur=i>=0?ST.arts[i]:null;if(cur&&(cur.updated||1)>=it.updated)return;
         if(it.deleted){if(i>=0){ST.arts.splice(i,1);ch=true}}else if(it.data){const a=Object.assign({},it.data,{id:it.id,updated:it.updated});if(i>=0)ST.arts[i]=a;else ST.arts.push(a);ch=true}}
+      else if(it.col==='fb'){const L=fbList(),i=L.findIndex(f=>f.id===it.id);if(i>=0&&(L[i].updated||1)>=it.updated)return;if(it.deleted){if(i>=0){L.splice(i,1);ch=true}}else if(it.data){const f=Object.assign({},it.data,{id:it.id,updated:it.updated});if(i>=0)L[i]=f;else L.push(f);ch=true}}
       else if(it.col==='chara'&&!it.deleted&&it.data&&(ST.chara.updated||1)<it.updated){ST.chara=Object.assign({},it.data,{updated:it.updated});ch=true}});
     if(ch){save();rerender()}}});
 KSync.onStatus(()=>{const e=$('#syncNote');if(e)e.textContent=KSync.statusText()});
